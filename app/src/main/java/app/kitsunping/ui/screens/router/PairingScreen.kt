@@ -41,12 +41,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.kitsunping.R
 import app.kitsunping.ui.components.CardHeaderWithInfo
+import app.kitsunping.ui.screens.displayModuleValue
 
 @Composable
 fun PairingScreen(
@@ -91,13 +94,13 @@ fun PairingScreen(
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 CardHeaderWithInfo(
-                    title = "Current status",
-                    infoText = "Dedicated pairing flow via IP + QR URI/pair_code."
+                    title = stringResource(R.string.current_status),
+                    infoText = stringResource(R.string.pairing_status_info)
                 )
                 if (daemonPairConfirmed && paired) {
                     Icon(
                         imageVector = Icons.Outlined.CheckCircle,
-                        contentDescription = "Pairing confirmed",
+                        contentDescription = stringResource(R.string.pairing_confirmed),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
                             .size(64.dp)
@@ -108,13 +111,13 @@ fun PairingScreen(
                             .align(Alignment.CenterHorizontally)
                     )
                     Text(
-                        text = "Pairing confirmed by daemon",
+                        text = stringResource(R.string.pairing_confirmed_daemon),
                         style = MaterialTheme.typography.titleMedium,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
                     )
                 } else {
-                    Text(text = if (paired) "Paired" else "Unpaired", style = MaterialTheme.typography.bodyMedium)
+                    Text(text = stringResource(if (paired) R.string.paired else R.string.unpaired), style = MaterialTheme.typography.bodyMedium)
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -122,42 +125,42 @@ fun PairingScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (hideIp) "Saved IP: Hidden" else "IP guardada: ${routerIp.ifBlank { "-" }}",
+                        text = stringResource(R.string.saved_ip, if (hideIp) stringResource(R.string.hidden) else routerIp.ifBlank { "-" }),
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(onClick = onToggleHideIp) {
                         Icon(
                             imageVector = if (hideIp) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
-                            contentDescription = if (hideIp) "Show sensitive data" else "Hide sensitive data"
+                            contentDescription = stringResource(if (hideIp) R.string.show_sensitive_data else R.string.hide_sensitive_data)
                         )
                     }
                 }
                 Text(
-                    text = if (hideIp) "Router ID: Hidden" else "Router ID: ${routerId.ifBlank { "-" }}",
+                    text = stringResource(R.string.router_id, if (hideIp) stringResource(R.string.hidden) else routerId.ifBlank { "-" }),
                     style = MaterialTheme.typography.bodySmall
                 )
-                Text(text = "Token: ${if (hasToken) "OK" else "No"}", style = MaterialTheme.typography.bodySmall)
-                Text(text = "Daemon event: $policyEventName", style = MaterialTheme.typography.bodySmall)
+                Text(text = stringResource(R.string.token_status, if (hasToken) "OK" else stringResource(R.string.no)), style = MaterialTheme.typography.bodySmall)
+                Text(text = stringResource(R.string.daemon_event, displayModuleValue(policyEventName)), style = MaterialTheme.typography.bodySmall)
             }
         }
 
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 CardHeaderWithInfo(
-                    title = "Pairing",
-                    infoText = "Enter router IP and QR URI or pair_code to complete pairing."
+                    title = stringResource(R.string.pairing),
+                    infoText = stringResource(R.string.pairing_info)
                 )
                 OutlinedTextField(
                     value = ipInput,
                     onValueChange = { ipInput = it },
-                    label = { Text("Router IP") },
+                    label = { Text(stringResource(R.string.router_ip)) },
                     visualTransformation = if (showIpInput) VisualTransformation.None else PasswordVisualTransformation(),
                     trailingIcon = {
                         IconButton(onClick = { showIpInput = !showIpInput }) {
                             Icon(
                                 imageVector = if (showIpInput) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                contentDescription = if (showIpInput) "Hide IP" else "Show IP"
+                                contentDescription = stringResource(if (showIpInput) R.string.hide_ip else R.string.show_ip)
                             )
                         }
                     },
@@ -173,26 +176,26 @@ fun PairingScreen(
                             }
                         }
                     ) {
-                        Text("Auto-detect")
+                        Text(stringResource(R.string.auto_detect))
                     }
                 }
                 OutlinedTextField(
                     value = codeInput,
                     onValueChange = { codeInput = it },
-                    label = { Text("QR URI o pair_code") },
+                    label = { Text(stringResource(R.string.qr_or_pair_code)) },
                     visualTransformation = if (showCodeInput) VisualTransformation.None else PasswordVisualTransformation(),
                     trailingIcon = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconButton(onClick = { showCodeInput = !showCodeInput }) {
                                 Icon(
                                     imageVector = if (showCodeInput) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                    contentDescription = if (showCodeInput) "Hide pair code" else "Show pair code"
+                                    contentDescription = stringResource(if (showCodeInput) R.string.hide_pair_code else R.string.show_pair_code)
                                 )
                             }
                             IconButton(onClick = onRequestScanQr) {
                                 Icon(
                                     painter = painterResource(id = AndroidR.drawable.ic_menu_camera),
-                                    contentDescription = "Escanear QR"
+                                    contentDescription = stringResource(R.string.scan_qr)
                                 )
                             }
                         }
@@ -207,11 +210,11 @@ fun PairingScreen(
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f)),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
                     ) {
-                        Text("Unpair")
+                        Text(stringResource(R.string.unpair))
                     }
                     Button(onClick = { onRequestPairRouter(ipInput.ifBlank { routerIp }, codeInput) }, modifier = Modifier.weight(1f)) {
                         Icon(Icons.Outlined.Settings, contentDescription = null)
-                        Text(" Pair")
+                        Text(" " + stringResource(R.string.pair))
                     }
                 }
             }

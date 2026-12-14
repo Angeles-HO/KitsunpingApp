@@ -17,7 +17,7 @@ import android.text.InputType
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Toast
-import androidx.activity.ComponentActivity
+import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.core.app.NotificationManagerCompat
@@ -42,7 +42,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import org.json.JSONObject
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
     private lateinit var eventStore: PolicyEventStore
     private lateinit var repository: ModuleRepository
     private lateinit var uiSettingsStore: UiSettingsStore
@@ -125,7 +125,7 @@ class MainActivity : ComponentActivity() {
             if (granted) {
                 openQrScannerInternal()
             } else {
-                Toast.makeText(this, "Camera permission is required to scan QR", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, R.string.camera_permission_required, Toast.LENGTH_LONG).show()
             }
         }
 
@@ -595,13 +595,17 @@ class MainActivity : ComponentActivity() {
             requestSnapshotBurst()
             val parsed = parseKeyValueOutput(output)
             val status = parsed["status"].orEmpty().ifBlank { "UNKNOWN" }
-            val pid = parsed["pid"].orEmpty().ifBlank { "no pid" }
-            val startedPath = parsed["started_path"].orEmpty().ifBlank { "no script" }
+            val pid = parsed["pid"].orEmpty().ifBlank { getString(R.string.no_data) }
+            val startedPath = parsed["started_path"].orEmpty().ifBlank { getString(R.string.no_data) }
 
             runOnUiThread {
                 Toast.makeText(
                     this,
-                    "Daemon $status | pid=$pid | script=$startedPath",
+                    getString(R.string.daemon_start_result, when (status.uppercase()) {
+                        "RUNNING" -> getString(R.string.value_running)
+                        "STOPPED" -> getString(R.string.value_stopped)
+                        else -> getString(R.string.value_unknown)
+                    }, pid, startedPath),
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -699,9 +703,9 @@ class MainActivity : ComponentActivity() {
         notificationsDialogShown = true
 
         AlertDialog.Builder(this)
-            .setTitle("Notifications disabled")
-            .setMessage("Enable Kitsunping notifications to see Wi-Fi and profile changes in real time.")
-            .setPositiveButton("Open settings") { _, _ ->
+            .setTitle(R.string.notifications_disabled)
+            .setMessage(R.string.enable_notifications_message)
+            .setPositiveButton(R.string.open_settings) { _, _ ->
                 runCatching {
                     val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
                         putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
@@ -709,7 +713,7 @@ class MainActivity : ComponentActivity() {
                     startActivity(intent)
                 }
             }
-            .setNegativeButton("Not now", null)
+            .setNegativeButton(R.string.not_now, null)
             .show()
     }
 
@@ -860,9 +864,9 @@ class MainActivity : ComponentActivity() {
     private fun sendPolicyEvent(event: String, payload: String?) {
         try {
             policyEventDispatcher.dispatch(event, payload)
-            Toast.makeText(this, "Enviado: $event", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.event_sent, event), Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
-            Toast.makeText(this, "Fallo al enviar: ${e.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.event_send_failed, e.message), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -884,14 +888,14 @@ class MainActivity : ComponentActivity() {
     private fun openRootFile(title: String, path: String) {
         Thread {
             val content = moduleFileGateway.read(path)
-            runOnUiThread { advancedDialog = AdvancedDialog(title, if (content.isBlank()) "no data" else content) }
+            runOnUiThread { advancedDialog = AdvancedDialog(title, if (content.isBlank()) getString(R.string.no_data) else content) }
         }.start()
     }
 
     private fun runRootCommandCapture(title: String, cmd: String) {
         Thread {
             val output = rootCommandExecutor.runCapture(cmd)
-            runOnUiThread { advancedDialog = AdvancedDialog(title, output.ifBlank { "no output" }) }
+            runOnUiThread { advancedDialog = AdvancedDialog(title, output.ifBlank { getString(R.string.no_output) }) }
         }.start()
     }
 
@@ -1049,7 +1053,7 @@ class MainActivity : ComponentActivity() {
             )
             runOnUiThread {
                 moduleIntegrityViewLoading = false
-                moduleIntegrityViewReport = output.ifBlank { "no output" }
+                moduleIntegrityViewReport = output.ifBlank { getString(R.string.no_output) }
             }
         }.start()
     }
@@ -1057,14 +1061,14 @@ class MainActivity : ComponentActivity() {
     private fun showRouterLastView() {
         Thread {
             val content = moduleFileGateway.readRouterLastView()
-            runOnUiThread { advancedDialog = AdvancedDialog("router.last", content.ifBlank { "no data" }) }
+            runOnUiThread { advancedDialog = AdvancedDialog("router.last", content.ifBlank { getString(R.string.no_data) }) }
         }.start()
     }
 
     private fun openRouterLastTarget() {
         Thread {
             val content = moduleFileGateway.readRouterLastTarget()
-            runOnUiThread { advancedDialog = AdvancedDialog("router.last target", content.ifBlank { "no data" }) }
+            runOnUiThread { advancedDialog = AdvancedDialog("router.last target", content.ifBlank { getString(R.string.no_data) }) }
         }.start()
     }
 
@@ -1276,18 +1280,18 @@ class MainActivity : ComponentActivity() {
                     is SyncResult.Success -> {
                         runtimePolicies = result.runtimeModel
                         policySyncSummary = result.summary
-                        Toast.makeText(this, "Runtime synced", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, R.string.runtime_synced, Toast.LENGTH_SHORT).show()
                     }
 
                     is SyncResult.RouterFailed -> {
                         runtimePolicies = result.runtimeModel
                         policySyncSummary = result.summary
-                        Toast.makeText(this, "Runtime synced, router not connected", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, R.string.runtime_synced_router_disconnected, Toast.LENGTH_SHORT).show()
                     }
 
                     is SyncResult.RuntimeFailed -> {
-                        policySyncSummary = listOf("✗ runtime sync failed: ${result.reason}")
-                        Toast.makeText(this, "Runtime sync failed", Toast.LENGTH_SHORT).show()
+                        policySyncSummary = listOf(getString(R.string.sync_failed_reason, result.reason))
+                        Toast.makeText(this, R.string.runtime_sync_failed, Toast.LENGTH_SHORT).show()
                     }
                 }
                 if (policyApplyQueued) {
@@ -1324,7 +1328,7 @@ class MainActivity : ComponentActivity() {
                         }
 
                         is SyncResult.RuntimeFailed -> {
-                            policySyncSummary = listOf("✗ runtime sync failed: ${result.reason}")
+                            policySyncSummary = listOf(getString(R.string.sync_failed_reason, result.reason))
                         }
                     }
                     policyApplyInProgress = false
@@ -1355,21 +1359,21 @@ class MainActivity : ComponentActivity() {
                 }
             }
             if (!runtimeMatches) {
-                return SyncResult.RuntimeFailed("runtime model mismatch")
+                return SyncResult.RuntimeFailed(getString(R.string.runtime_model_mismatch))
             }
             val summary = mutableListOf(
-                "✓ target.prop reloaded",
-                "✓ runtime updated"
+                getString(R.string.sync_target_reloaded),
+                getString(R.string.sync_runtime_updated)
             )
             if (routerPairing.paired) {
-                summary += "✓ router QoS apply queued"
+                summary += getString(R.string.sync_router_qos_queued)
                 SyncResult.Success(runtimeModel, summary)
             } else {
-                summary += "✗ router not connected"
+                summary += getString(R.string.router_not_connected)
                 SyncResult.RouterFailed(runtimeModel, summary)
             }
         }.getOrElse {
-            SyncResult.RuntimeFailed(it.message ?: "unknown error")
+            SyncResult.RuntimeFailed(it.message ?: getString(R.string.unexpected_error))
         }
     }
 
@@ -1467,7 +1471,7 @@ class MainActivity : ComponentActivity() {
         val dataUri = intent?.data ?: return
         if (!dataUri.toString().startsWith("kitsunping://pair")) return
         handlePairPayload(dataUri.toString())
-        Toast.makeText(this, "QR de emparejamiento recibido", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, R.string.pairing_qr_received, Toast.LENGTH_SHORT).show()
     }
 
     private fun isValidRouterToken(token: String): Boolean {
@@ -1638,10 +1642,10 @@ class MainActivity : ComponentActivity() {
     ): String {
         val detail = body.trim()
         if (code == -1 && detail.contains("trust anchor", ignoreCase = true)) {
-            return "pair failed: HTTPS certificate is not trusted on router. Use HTTP pairing endpoint or install a trusted certificate."
+            return getString(R.string.pair_untrusted_certificate)
         }
         if (code == -1 && detail.contains("cleartext", ignoreCase = true)) {
-            return "pair failed: Android blocked cleartext HTTP. Reinstall the app with cleartext enabled."
+            return getString(R.string.pair_cleartext_blocked)
         }
 
         if (code == 410) {
@@ -1651,36 +1655,36 @@ class MainActivity : ComponentActivity() {
                 pairExpiryEpoch == null -> ""
                 pairExpiryEpoch <= nowSec -> {
                     val delta = (nowSec - pairExpiryEpoch).coerceAtLeast(0)
-                    " QR expired ${delta}s ago."
+                    " " + getString(R.string.pair_qr_expired_ago, delta)
                 }
                 else -> {
                     val delta = (pairExpiryEpoch - nowSec).coerceAtLeast(0)
-                    " QR says ${delta}s left; router clock may be ahead."
+                    " " + getString(R.string.pair_qr_time_remaining, delta)
                 }
             }
             val hint = when {
-                normalized.contains("pair_expired") -> "Pair code expired. Generate a new code on router and retry.$qrHint"
-                normalized.contains("pair_not_requested") -> "No active pair request on router. Generate a new code and retry."
-                else -> "Pair code is no longer valid. Generate a new code on router and retry.$qrHint"
+                normalized.contains("pair_expired") -> getString(R.string.pair_code_expired, qrHint)
+                normalized.contains("pair_not_requested") -> getString(R.string.pair_not_requested)
+                else -> getString(R.string.pair_code_no_longer_valid, qrHint)
             }
-            return "pair failed (410): $hint"
+            return getString(R.string.pair_failure_hint, 410, hint)
         }
 
         if (code == 403) {
             val normalized = detail.lowercase()
             val hint = when {
                 normalized.contains("missing_token") || normalized.contains("forbidden") || normalized.contains("invalid_token_format") ->
-                    "Router denied this endpoint. Update/reinstall router agent and regenerate pair code."
+                    getString(R.string.pair_endpoint_denied)
                 normalized.contains("localhost_only") ->
-                    "Router endpoint is localhost-only. Use the public pair CGI endpoint and regenerate pair code."
+                    getString(R.string.pair_endpoint_local_only)
                 else ->
-                    "Router refused pairing request. Regenerate pair code and verify router agent is updated."
+                    getString(R.string.pair_request_refused)
             }
             val extra = detail.take(80)
-            return "pair failed (403): $hint [$endpointUsed] ${if (extra.isBlank()) "" else extra}"
+            return getString(R.string.pair_failure_endpoint, 403, hint, endpointUsed, extra)
         }
 
-        return "pair failed ($code) [$endpointUsed]: ${detail.take(160)}"
+        return getString(R.string.pair_failure_detail, code, endpointUsed, detail.take(160))
     }
 
     private fun setPairedProperty(value: Boolean) {
@@ -1841,11 +1845,11 @@ class MainActivity : ComponentActivity() {
         val routerIdFromQr = extractRouterIdFromPairUri(qrOrCode)
         val pairExpiryEpoch = extractPairExpiryEpoch(qrOrCode)
         if (ip.isBlank()) {
-            runOnUiThread { Toast.makeText(this, "router_ip is required", Toast.LENGTH_LONG).show() }
+            runOnUiThread { Toast.makeText(this, R.string.router_ip_required, Toast.LENGTH_LONG).show() }
             return
         }
         if (pairCode.isBlank()) {
-            runOnUiThread { Toast.makeText(this, "Invalid code/QR payload", Toast.LENGTH_LONG).show() }
+            runOnUiThread { Toast.makeText(this, R.string.invalid_pair_code, Toast.LENGTH_LONG).show() }
             return
         }
 
@@ -1885,7 +1889,7 @@ class MainActivity : ComponentActivity() {
                 if (status == "PAIR_OK") {
                     val token = json?.optString("token").orEmpty().trim().lowercase()
                     if (!isValidRouterToken(token)) {
-                        Toast.makeText(this, "pair failed: invalid token received", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, R.string.pair_invalid_token, Toast.LENGTH_LONG).show()
                         return@runOnUiThread
                     }
                     val routerId = json?.optString("router_id").orEmpty().ifBlank { routerIdFromQr }
@@ -1902,9 +1906,9 @@ class MainActivity : ComponentActivity() {
                         setPairedProperty(true)
                         refreshRouterFiles()
                     }.start()
-                    Toast.makeText(this, "PAIR_OK: paired", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, R.string.pairing_confirmed, Toast.LENGTH_LONG).show()
                 } else {
-                    Toast.makeText(this, "Invalid pair response: ${status.ifBlank { body }}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, getString(R.string.invalid_pair_response, status.ifBlank { body }), Toast.LENGTH_LONG).show()
                 }
             }
         }.start()
@@ -1924,17 +1928,17 @@ class MainActivity : ComponentActivity() {
             setPairedProperty(false)
             refreshRouterFiles()
         }.start()
-        Toast.makeText(this, "Router unpaired", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, R.string.router_unpaired, Toast.LENGTH_SHORT).show()
     }
 
     private fun openPairingDialog() {
         val ipInput = EditText(this).apply {
-            hint = "Router IP (ej: 192.168.1.1)"
+            hint = getString(R.string.router_ip_example)
             inputType = InputType.TYPE_CLASS_TEXT
             setText(routerPairing.routerIp)
         }
         val qrInput = EditText(this).apply {
-            hint = "QR URI o pair_code"
+            hint = getString(R.string.qr_or_pair_code)
             inputType = InputType.TYPE_CLASS_TEXT
             setText(scannedPairPayload)
         }
@@ -1946,22 +1950,22 @@ class MainActivity : ComponentActivity() {
         }
 
         val statusText = if (routerPairing.paired) {
-            "Current state: paired (${routerPairing.routerIp})"
+            getString(R.string.current_state_paired, routerPairing.routerIp)
         } else {
-            "Current state: unpaired"
+            getString(R.string.current_state_unpaired)
         }
 
         AlertDialog.Builder(this)
-            .setTitle("KitsunRouter Pairing")
+            .setTitle(R.string.kitsunrouter_pairing)
             .setMessage(statusText)
             .setView(container)
-            .setPositiveButton("Pair") { _, _ ->
+            .setPositiveButton(R.string.pair) { _, _ ->
                 pairRouter(ipInput.text?.toString().orEmpty(), qrInput.text?.toString().orEmpty())
             }
-            .setNeutralButton("Unpair") { _, _ ->
+            .setNeutralButton(R.string.unpair) { _, _ ->
                 unpairRouter()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
@@ -1995,7 +1999,7 @@ class MainActivity : ComponentActivity() {
         runCatching {
             qrScanLauncher.launch(intent)
         }.onFailure {
-            Toast.makeText(this, "Could not open QR scanner", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.qr_scanner_open_failed, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -2006,7 +2010,7 @@ class MainActivity : ComponentActivity() {
             }
             startActivity(intent)
         }.onFailure {
-            Toast.makeText(this, "Could not open settings", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.settings_open_failed, Toast.LENGTH_SHORT).show()
         }
     }
 

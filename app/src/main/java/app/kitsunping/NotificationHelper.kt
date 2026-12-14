@@ -7,6 +7,8 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import java.util.Locale
 
 object NotificationHelper {
     private const val CHANNEL_ID_STATUS = "kitsunping_status"
@@ -20,9 +22,10 @@ object NotificationHelper {
 
     fun handleSnapshot(context: Context, snapshot: ModuleSnapshot) {
         if (!canPostNotifications(context)) return
-        ensureChannels(context)
-        updateStatusNotification(context, snapshot)
-        maybeNotifyEvents(context, snapshot)
+        val localizedContext = ContextCompat.getContextForLanguage(context)
+        ensureChannels(localizedContext)
+        updateStatusNotification(localizedContext, snapshot)
+        maybeNotifyEvents(localizedContext, snapshot)
     }
 
     private fun canPostNotifications(context: Context): Boolean {
@@ -36,23 +39,24 @@ object NotificationHelper {
     }
 
     private fun ensureChannels(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val statusChannel = NotificationChannel(
             CHANNEL_ID_STATUS,
-            "Kitsunping Status",
+            context.getString(R.string.notification_status_channel),
             NotificationManager.IMPORTANCE_LOW
         )
         val eventsChannel = NotificationChannel(
             CHANNEL_ID_EVENTS,
-            "Kitsunping Events",
+            context.getString(R.string.notification_events_channel),
             NotificationManager.IMPORTANCE_DEFAULT
         )
         val channelAvailableChannel = NotificationChannel(
             CHANNEL_ID_CHANNEL_AVAILABLE,
-            "Better Wi-Fi Channel",
+            context.getString(R.string.notification_channel_available_channel),
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "Notifications when a better Wi-Fi channel is available"
+            description = context.getString(R.string.notification_channel_available_description)
         }
         manager.createNotificationChannel(statusChannel)
         manager.createNotificationChannel(eventsChannel)
@@ -60,13 +64,13 @@ object NotificationHelper {
     }
 
     private fun updateStatusNotification(context: Context, snapshot: ModuleSnapshot) {
-        val transport = snapshot.daemonState["transport"].orEmpty().ifBlank { "unknown" }
+        val transport = snapshot.daemonState["transport"].orEmpty().ifBlank { context.getString(R.string.value_unknown) }
         val profile = snapshot.policyCurrent.ifBlank {
-            snapshot.daemonState["profile"].orEmpty().ifBlank { "unknown" }
+            snapshot.daemonState["profile"].orEmpty().ifBlank { context.getString(R.string.value_unknown) }
         }
         val score = snapshot.daemonState["composite_score"].orEmpty().ifBlank { "-" }
 
-        val content = "Profile: $profile | Transport: $transport | Score: $score"
+        val content = context.getString(R.string.notification_status_content, displayValue(context, profile), displayValue(context, transport), score)
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID_STATUS)
             .setSmallIcon(android.R.drawable.stat_notify_sync)
@@ -91,8 +95,8 @@ object NotificationHelper {
         if (currentProfile.isNotBlank() && currentProfile != lastProfile) {
             notifyEvent(
                 context = context,
-                title = "Profile changed",
-                text = "New profile: $currentProfile",
+                title = context.getString(R.string.notification_profile_changed),
+                text = context.getString(R.string.notification_new_profile, displayValue(context, currentProfile)),
                 eventType = "profile",
                 cooldownMs = 10_000L
             )
@@ -105,36 +109,36 @@ object NotificationHelper {
             when {
                 calibState == "running" -> notifyEvent(
                     context,
-                    "Calibration",
-                    "Calibration iniciada",
+                    context.getString(R.string.notification_calibration),
+                    context.getString(R.string.notification_calibration_started),
                     eventType = "calibration",
                     cooldownMs = 15_000L
                 )
                 calibState == "completed" -> notifyEvent(
                     context,
-                    "Calibration",
-                    "Calibration completada",
+                    context.getString(R.string.notification_calibration),
+                    context.getString(R.string.notification_calibration_completed),
                     eventType = "calibration",
                     cooldownMs = 15_000L
                 )
                 calibState == "aborted" -> notifyEvent(
                     context,
-                    "Calibration",
-                    "Calibration cancelada",
+                    context.getString(R.string.notification_calibration),
+                    context.getString(R.string.notification_calibration_aborted),
                     eventType = "calibration",
                     cooldownMs = 15_000L
                 )
                 calibState == "failed" -> notifyEvent(
                     context,
-                    "Calibration",
-                    "Calibration fallida",
+                    context.getString(R.string.notification_calibration),
+                    context.getString(R.string.notification_calibration_failed),
                     eventType = "calibration",
                     cooldownMs = 15_000L
                 )
                 calibState == "timed_out" -> notifyEvent(
                     context,
-                    "Calibration",
-                    "Calibration agotó el tiempo",
+                    context.getString(R.string.notification_calibration),
+                    context.getString(R.string.notification_calibration_timeout),
                     eventType = "calibration",
                     cooldownMs = 15_000L
                 )
@@ -149,7 +153,7 @@ object NotificationHelper {
         val lastEventKey = prefs.getString("last_event_key", "")
 
         if (event.isNotBlank() && eventKey != lastEventKey) {
-            val mapped = mapEventNotification(event, details)
+            val mapped = mapEventNotification(context, event, details)
             if (mapped != null) {
                 notifyEvent(
                     context = context,
@@ -170,33 +174,46 @@ object NotificationHelper {
         }
     }
 
-    private fun mapEventNotification(event: String, details: String): Pair<String, String>? {
+    private fun mapEventNotification(context: Context, event: String, details: String): Pair<String, String>? {
         val upper = event.uppercase()
         return when {
             upper == "WIFI_LEFT" || upper.contains("DISCONNECTED") || upper.contains("LOST") -> {
-                "Conexion" to "Wi-Fi desconectado"
+                context.getString(R.string.notification_connection) to context.getString(R.string.notification_wifi_disconnected)
             }
             upper == "WIFI_JOINED" || upper.contains("RECONNECTED") -> {
-                "Conexion" to "Wi-Fi reconectado"
+                context.getString(R.string.notification_connection) to context.getString(R.string.notification_wifi_reconnected)
             }
             upper == "ROUTER_DNI_CHANGED" -> {
-                "Router" to "Router detected/changed (DNI updated)"
+                "Router" to context.getString(R.string.notification_router_changed)
             }
             upper == "ROUTER_CAPS_DETECTED" -> {
-                val summary = details.substringBefore(" ").ifBlank { "Router capabilities updated" }
+                val summary = details.substringBefore(" ").ifBlank { context.getString(R.string.notification_router_capabilities) }
                 "Router" to summary
             }
             upper == "PROFILE_CHANGED" -> {
-                "Profile" to "Network profile updated"
+                context.getString(R.string.profile_label) to context.getString(R.string.notification_profile_updated)
             }
             upper == "ROUTER_PAIRED" -> {
-                "Router" to "Router paired"
+                "Router" to context.getString(R.string.notification_router_paired)
             }
             upper == "ROUTER_UNPAIRED" -> {
-                "Router" to "Router unpaired"
+                "Router" to context.getString(R.string.router_unpaired)
             }
             else -> null
         }
+    }
+
+    private fun displayValue(context: Context, value: String): String {
+        val resource = when (value.trim().lowercase(Locale.ROOT)) {
+            "", "unknown" -> R.string.value_unknown
+            "none" -> R.string.risk_none
+            "stable" -> R.string.quality_stable
+            "speed" -> R.string.quality_speed
+            "gaming" -> R.string.profile_gaming_name
+            "mobile" -> R.string.value_mobile
+            else -> return value
+        }
+        return context.getString(resource)
     }
 
     private fun notifyEvent(
@@ -250,7 +267,8 @@ object NotificationHelper {
         band: String
     ) {
         if (!canPostNotifications(context)) return
-        ensureChannels(context)
+        val localizedContext = ContextCompat.getContextForLanguage(context)
+        ensureChannels(localizedContext)
 
         val bandDisplay = when (band) {
             "2g" -> "2.4 GHz"
@@ -258,8 +276,8 @@ object NotificationHelper {
             else -> band
         }
 
-        val title = "Better Wi-Fi channel available"
-        val text = "Channel $recommendedChannel (improvement of +$scoreGap points) - $bandDisplay"
+        val title = localizedContext.getString(R.string.notification_better_channel)
+        val text = localizedContext.getString(R.string.notification_channel_improvement, recommendedChannel, scoreGap, bandDisplay)
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID_CHANNEL_AVAILABLE)
             .setSmallIcon(android.R.drawable.stat_notify_sync)

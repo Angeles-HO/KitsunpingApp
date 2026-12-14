@@ -83,8 +83,8 @@ fun AppThemeMode.displayName(): String {
     }
 }
 
-fun formatEpoch(epochSeconds: Long): String {
-    if (epochSeconds <= 0) return "no data"
+fun formatEpoch(epochSeconds: Long, noData: String = "no data"): String {
+    if (epochSeconds <= 0) return noData
     val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
     return formatter.format(Date(epochSeconds * 1000))
 }

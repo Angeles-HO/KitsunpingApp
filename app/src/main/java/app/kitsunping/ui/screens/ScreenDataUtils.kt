@@ -9,6 +9,8 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
+import androidx.compose.ui.res.stringResource
+import app.kitsunping.R
 import java.util.Locale
 import kotlin.math.abs
 
@@ -21,6 +23,25 @@ data class LatencyUi(
     val label: String,
     val source: String
 )
+
+@Composable
+fun displayModuleValue(value: String): String = when (value.trim().lowercase(Locale.ROOT)) {
+    "", "unknown" -> stringResource(R.string.value_unknown)
+    "none" -> stringResource(R.string.risk_none)
+    "running" -> stringResource(R.string.value_running)
+    "stopped" -> stringResource(R.string.value_stopped)
+    "connected" -> stringResource(R.string.value_connected)
+    "disconnected" -> stringResource(R.string.value_disconnected)
+    "completed" -> stringResource(R.string.test_completed)
+    "failed" -> stringResource(R.string.test_failed)
+    "aborted" -> stringResource(R.string.value_aborted)
+    "timed_out" -> stringResource(R.string.value_timed_out)
+    "stable" -> stringResource(R.string.quality_stable)
+    "speed" -> stringResource(R.string.quality_speed)
+    "gaming" -> stringResource(R.string.profile_gaming_name)
+    "mobile" -> stringResource(R.string.value_mobile)
+    else -> value
+}
 
 @Composable
 fun rememberLatencyUi(rawLatency: String?, rawLatencyEma: String?): LatencyUi {
@@ -41,9 +62,9 @@ fun rememberLatencyUi(rawLatency: String?, rawLatencyEma: String?): LatencyUi {
         ema != null -> LatencyUi(label = "${String.format(Locale.US, "%.0f", ema)} ms", source = "ema")
         lastKnownMs != null -> LatencyUi(
             label = "${String.format(Locale.US, "%.0f", lastKnownMs)} ms",
-            source = "last valid"
+            source = stringResource(R.string.last_valid)
         )
-        else -> LatencyUi(label = "-", source = "no data")
+        else -> LatencyUi(label = "-", source = stringResource(R.string.no_data))
     }
 }
 

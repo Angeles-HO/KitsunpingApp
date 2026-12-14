@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas as AndroidCanvas
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -61,6 +62,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import app.kitsunping.InstalledAppEntry
+import app.kitsunping.R
 import app.kitsunping.TargetPolicyRule
 import app.kitsunping.ui.animation.AppMotion
 import app.kitsunping.ui.components.CardHeaderWithInfo
@@ -216,15 +218,15 @@ fun AppPrioritiesScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     CardHeaderWithInfo(
-                        title = "Profiles Per App",
-                        infoText = "Runtime synchronization is global, not per individual app."
+                        title = stringResource(R.string.profiles_per_app),
+                        infoText = stringResource(R.string.profiles_per_app_info)
                     )
                     Text(
-                        text = if (applyInProgress) "Runtime: Syncing..." else "Runtime: Synced",
+                        text = stringResource(if (applyInProgress) R.string.runtime_syncing_status else R.string.runtime_synced_status),
                         style = MaterialTheme.typography.bodySmall
                     )
                     Text(
-                        text = if (routerPaired) "Router: Connected" else "Router: Not Connected ⚠",
+                        text = stringResource(if (routerPaired) R.string.router_connected else R.string.router_not_connected),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (routerPaired) {
                             MaterialTheme.colorScheme.primary
@@ -233,7 +235,7 @@ fun AppPrioritiesScreen(
                         }
                     )
                     Text(
-                        text = "Saved Rules: ${appPolicies.size}",
+                        text = stringResource(R.string.saved_rules, appPolicies.size),
                         style = MaterialTheme.typography.bodySmall
                     )
                     Row(
@@ -251,7 +253,7 @@ fun AppPrioritiesScreen(
                                     .clip(CircleShape)
                                     .background(MaterialTheme.colorScheme.primary)
                             )
-                            Text("Runtime match", style = MaterialTheme.typography.labelSmall)
+                            Text(stringResource(R.string.runtime_match), style = MaterialTheme.typography.labelSmall)
                         }
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -263,7 +265,7 @@ fun AppPrioritiesScreen(
                                     .clip(CircleShape)
                                     .background(MaterialTheme.colorScheme.tertiary)
                             )
-                            Text("Pending", style = MaterialTheme.typography.labelSmall)
+                            Text(stringResource(R.string.pending), style = MaterialTheme.typography.labelSmall)
                         }
 
                     }
@@ -280,8 +282,8 @@ fun AppPrioritiesScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     CardHeaderWithInfo(
-                        title = "Target transition",
-                        infoText = "Runtime target.prop states detected by the daemon."
+                        title = stringResource(R.string.target_transition),
+                        infoText = stringResource(R.string.target_transition_info)
                     )
 
                     Row(
@@ -294,14 +296,14 @@ fun AppPrioritiesScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "Last transitions",
+                                text = stringResource(R.string.last_transitions),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
 
                             if (parsedTransitionHistory.isEmpty()) {
                                 Text(
-                                    text = "No transitions captured yet",
+                                    text = stringResource(R.string.no_transitions),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -417,11 +419,11 @@ fun AppPrioritiesScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     CardHeaderWithInfo(
-                        title = "Cards",
-                        infoText = "Visual status per rule and router infrastructure state."
+                        title = stringResource(R.string.rule_cards),
+                        infoText = stringResource(R.string.rule_cards_info)
                     )
                     if (appCards.isEmpty()) {
-                        Text("No rules configured", style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.no_rules), style = MaterialTheme.typography.bodySmall)
                     }
 
                     cardRows.forEach { rowCards ->
@@ -477,14 +479,14 @@ fun AppPrioritiesScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         CardHeaderWithInfo(
-                            title = "Last sync",
-                            infoText = "Evidence of runtime/router synchronization and application."
+                            title = stringResource(R.string.last_sync),
+                            infoText = stringResource(R.string.last_sync_info)
                         )
                         Button(
                             onClick = { syncLogExpanded = !syncLogExpanded },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(if (syncLogExpanded) "Hide details" else "View details")
+                            Text(stringResource(if (syncLogExpanded) R.string.hide_details else R.string.view_details))
                         }
                         if (syncLogExpanded) {
                             syncSummary.forEach { line ->
@@ -502,7 +504,7 @@ fun AppPrioritiesScreen(
                 modifier = Modifier.fillMaxWidth(0.96f),
                 properties = DialogProperties(usePlatformDefaultWidth = false),
                 title = {
-                    Text(if (editorMode == EditorMode.ADD) "Add profile" else "Edit profile")
+                    Text(stringResource(if (editorMode == EditorMode.ADD) R.string.add_profile else R.string.edit_profile))
                 },
                 text = {
                     Column(
@@ -510,11 +512,7 @@ fun AppPrioritiesScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = if (editorMode == EditorMode.ADD) {
-                                "Select app + profile + priority and save."
-                            } else {
-                                "Edit profile, priority, and state for this package."
-                            },
+                            text = stringResource(if (editorMode == EditorMode.ADD) R.string.add_profile_info else R.string.edit_profile_info),
                             style = MaterialTheme.typography.bodySmall
                         )
 
@@ -534,7 +532,7 @@ fun AppPrioritiesScreen(
                                     OutlinedTextField(
                                         value = search,
                                         onValueChange = { search = it },
-                                        label = { Text("Search app") },
+                                        label = { Text(stringResource(R.string.search_app)) },
                                         leadingIcon = {
                                             Icon(
                                                 Icons.Outlined.Search,
@@ -548,7 +546,7 @@ fun AppPrioritiesScreen(
 
                                     if (filteredApps.isEmpty()) {
                                         Text(
-                                            text = "No apps were found for this search.",
+                                            text = stringResource(R.string.no_apps_found),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -656,7 +654,7 @@ fun AppPrioritiesScreen(
 
                             if (selectedPackage.isNotBlank()) {
                                 Text(
-                                    text = "Paquete seleccionado: $selectedPackage",
+                                    text = stringResource(R.string.selected_package, selectedPackage),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -666,33 +664,33 @@ fun AppPrioritiesScreen(
                                 value = selectedPackage,
                                 onValueChange = {},
                                 readOnly = true,
-                                label = { Text("Package") },
+                                label = { Text(stringResource(R.string.package_label)) },
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
 
                         SelectBoxField(
-                            label = "Profile",
+                            label = stringResource(R.string.profile_label),
                             selectedValue = selectedProfile,
                             options = listOf("stable", "speed", "gaming", "benchmark_gaming", "benchmark_speed"),
                             optionDescriptions = mapOf(
-                                "stable" to "Balanced for daily use with consistent priority.",
-                                "speed" to "Favorece mayor velocidad y throughput en descargas.",
-                                "gaming" to "Prioritizes lower latency for real-time gaming.",
-                                "benchmark_gaming" to "Extreme benchmark for the lowest possible ping, with higher risk and instability.",
-                                "benchmark_speed" to "Extreme benchmark for maximum throughput, even if ping and power usage increase."
+                                "stable" to stringResource(R.string.profile_stable_info),
+                                "speed" to stringResource(R.string.profile_speed_info),
+                                "gaming" to stringResource(R.string.profile_gaming_info),
+                                "benchmark_gaming" to stringResource(R.string.profile_benchmark_gaming_info),
+                                "benchmark_speed" to stringResource(R.string.profile_benchmark_speed_info)
                             ),
                             onSelect = { selectedProfile = it }
                         )
 
                         SelectBoxField(
-                            label = "Prioridad",
+                            label = stringResource(R.string.priority_label),
                             selectedValue = selectedPriority,
                             options = listOf("low", "medium", "high"),
                             optionDescriptions = mapOf(
-                                "low" to "Lower priority to avoid displacing critical traffic.",
-                                "medium" to "Medium priority recommended for most users.",
-                                "high" to "Maximum priority for responsiveness and sensitivity."
+                                "low" to stringResource(R.string.priority_low_info),
+                                "medium" to stringResource(R.string.priority_medium_info),
+                                "high" to stringResource(R.string.priority_high_info)
                             ),
                             onSelect = { selectedPriority = it }
                         )
@@ -702,7 +700,7 @@ fun AppPrioritiesScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Enabled", style = MaterialTheme.typography.bodyMedium)
+                            Text(stringResource(R.string.enabled), style = MaterialTheme.typography.bodyMedium)
                             Switch(checked = selectedEnabled, onCheckedChange = { selectedEnabled = it })
                         }
                     }
@@ -715,12 +713,12 @@ fun AppPrioritiesScreen(
                         },
                         enabled = selectedPackage.isNotBlank()
                     ) {
-                        Text("Save")
+                        Text(stringResource(R.string.save))
                     }
                 },
                 dismissButton = {
                     Button(onClick = { editorVisible = false }) {
-                        Text("Cancel")
+                        Text(stringResource(android.R.string.cancel))
                     }
                 }
             )
@@ -760,7 +758,7 @@ fun AppPrioritiesScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        if (applyInProgress) "Syncing runtime..." else "$pendingChanges Changes Pending",
+                        if (applyInProgress) stringResource(R.string.syncing_runtime) else stringResource(R.string.pending_changes, pendingChanges),
                         style = MaterialTheme.typography.bodySmall
                     )
                     Button(
@@ -768,7 +766,7 @@ fun AppPrioritiesScreen(
                         enabled = pendingChanges > 0 && !applyInProgress,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(if (applyInProgress) "Applying..." else "Apply Now")
+                        Text(stringResource(if (applyInProgress) R.string.applying else R.string.apply_now))
                     }
                 }
             }
@@ -802,7 +800,7 @@ fun SelectBoxField(
             )
             if (optionDescriptions.isNotEmpty()) {
                 Text(
-                    text = if (infoVisible) "(i) hide" else "(i)",
+                    text = if (infoVisible) stringResource(R.string.hide_info) else "(i)",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.clickable { infoVisible = !infoVisible }
@@ -870,7 +868,15 @@ fun SelectBoxField(
     }
 }
 
+@Composable
 private fun profileDisplayName(value: String): String = when (value.lowercase()) {
+    "stable" -> stringResource(R.string.quality_stable)
+    "speed" -> stringResource(R.string.quality_speed)
+    "gaming" -> stringResource(R.string.profile_gaming_name)
+    "low" -> stringResource(R.string.risk_low)
+    "medium" -> stringResource(R.string.risk_medium)
+    "high" -> stringResource(R.string.risk_high)
+    "none" -> stringResource(R.string.boot_none)
     "benchmark", "benchmark_gaming" -> "Bench Ping"
     "benchmark_speed" -> "Bench Speed"
     else -> value
@@ -944,7 +950,7 @@ private fun AppRuleCard(
                 IconButton(onClick = onDelete, modifier = Modifier.size(36.dp)) {
                     Icon(
                         Icons.Outlined.Delete,
-                        contentDescription = "Delete rule",
+                        contentDescription = stringResource(R.string.delete_rule),
                         tint = MaterialTheme.colorScheme.error.copy(alpha = 0.8f),
                         modifier = Modifier.size(20.dp)
                     )
@@ -952,7 +958,7 @@ private fun AppRuleCard(
                 IconButton(onClick = onEdit, modifier = Modifier.size(36.dp)) {
                     Icon(
                         Icons.Outlined.Edit,
-                        contentDescription = "Edit profile",
+                        contentDescription = stringResource(R.string.edit_profile),
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -973,7 +979,7 @@ private fun AppRuleCard(
                     if (iconBitmap != null) {
                         Image(
                             bitmap = iconBitmap.asImageBitmap(),
-                            contentDescription = "App icon",
+                            contentDescription = stringResource(R.string.app_icon),
                             modifier = Modifier
                                 .size(56.dp)
                                 .clip(CircleShape),
@@ -1009,7 +1015,7 @@ private fun AppRuleCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = if (rule.enabled) "Enabled" else "Disabled",
+                    text = stringResource(if (rule.enabled) R.string.enabled else R.string.disabled),
                     style = MaterialTheme.typography.labelSmall,
                     color = if (rule.enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1049,7 +1055,7 @@ private fun AppRuleCard(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                 ) {
                     Text(
-                        text = rule.priority.replaceFirstChar { it.uppercase() },
+                        text = profileDisplayName(rule.priority),
                         style = MaterialTheme.typography.labelMedium,
                         color = priorityTextColor,
                         textAlign = TextAlign.Center,

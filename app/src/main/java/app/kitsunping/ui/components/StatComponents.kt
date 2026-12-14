@@ -25,7 +25,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import app.kitsunping.R
 
 data class StatItem(val label: String, val value: String, val valueColor: Color? = null)
 
@@ -43,7 +45,7 @@ fun CardHeaderWithInfo(title: String, infoText: String) {
                 style = MaterialTheme.typography.titleMedium
             )
             IconButton(onClick = { expanded = !expanded }) {
-                Icon(imageVector = Icons.Outlined.Info, contentDescription = "Info")
+                Icon(imageVector = Icons.Outlined.Info, contentDescription = stringResource(R.string.information))
             }
         }
         if (expanded) {
@@ -153,9 +155,9 @@ fun InactiveCard(label: String) {
         ) {
             CardHeaderWithInfo(
                 title = label,
-                infoText = "The interface is not active right now. Verify the connection or module status."
+                infoText = stringResource(R.string.interface_inactive_info)
             )
-            Text(text = "Interfaz inactiva", style = MaterialTheme.typography.bodySmall)
+            Text(text = stringResource(R.string.interface_inactive), style = MaterialTheme.typography.bodySmall)
         }
     }
 }

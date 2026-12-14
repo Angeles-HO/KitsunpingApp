@@ -26,11 +26,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import app.kitsunping.R
 import app.kitsunping.ui.components.CardHeaderWithInfo
+import app.kitsunping.ui.screens.displayModuleValue
 
 @Composable
 fun RouterStatusPanel(
@@ -45,33 +48,33 @@ fun RouterStatusPanel(
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             CardHeaderWithInfo(
-                title = "Router status",
-                infoText = "Pairing, IP, token, and base bridge data with router."
+                title = stringResource(R.string.router_status),
+                infoText = stringResource(R.string.router_status_info)
             )
-            Text(text = if (paired) "Paired" else "Unpaired", style = MaterialTheme.typography.bodyMedium)
+            Text(text = stringResource(if (paired) R.string.paired else R.string.unpaired), style = MaterialTheme.typography.bodyMedium)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = if (hideIp) "IP: Hidden" else "IP: ${routerIp.ifBlank { "-" }}",
+                    text = stringResource(R.string.ip_value, if (hideIp) stringResource(R.string.hidden) else routerIp.ifBlank { "-" }),
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.weight(1f)
                 )
                 IconButton(onClick = onToggleHideIp) {
                     Icon(
                         imageVector = if (hideIp) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
-                        contentDescription = if (hideIp) "Show sensitive data" else "Hide sensitive data"
+                        contentDescription = stringResource(if (hideIp) R.string.show_sensitive_data else R.string.hide_sensitive_data)
                     )
                 }
             }
             Text(
-                text = if (hideIp) "Router ID: Hidden" else "Router ID: ${routerId.ifBlank { "-" }}",
+                text = stringResource(R.string.router_id, if (hideIp) stringResource(R.string.hidden) else routerId.ifBlank { "-" }),
                 style = MaterialTheme.typography.bodySmall
             )
-            Text(text = "Token: ${if (hasToken) "OK" else "No"}", style = MaterialTheme.typography.bodySmall)
-            Text(text = "Daemon event: $policyEventName", style = MaterialTheme.typography.bodySmall)
+            Text(text = stringResource(R.string.token_status, if (hasToken) "OK" else stringResource(R.string.no)), style = MaterialTheme.typography.bodySmall)
+            Text(text = stringResource(R.string.daemon_event, displayModuleValue(policyEventName)), style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -95,19 +98,19 @@ fun RouterPairingPanel(
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             CardHeaderWithInfo(
-                title = "Pairing",
-                infoText = "Enter IP and pair_code/URI to pair the router."
+                title = stringResource(R.string.pairing),
+                infoText = stringResource(R.string.pairing_info)
             )
             OutlinedTextField(
                 value = ipInput,
                 onValueChange = onIpInputChange,
-                label = { Text("Router IP") },
+                label = { Text(stringResource(R.string.router_ip)) },
                 visualTransformation = if (showIpInput) VisualTransformation.None else PasswordVisualTransformation(),
                 trailingIcon = {
                     IconButton(onClick = onToggleShowIpInput) {
                         Icon(
                             imageVector = if (showIpInput) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                            contentDescription = if (showIpInput) "Hide IP" else "Show IP"
+                            contentDescription = stringResource(if (showIpInput) R.string.hide_ip else R.string.show_ip)
                         )
                     }
                 },
@@ -116,26 +119,26 @@ fun RouterPairingPanel(
             )
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 Button(onClick = onAutoDetect, enabled = suggestedRouterIp.isNotBlank()) {
-                    Text("Auto-detect")
+                    Text(stringResource(R.string.auto_detect))
                 }
             }
             OutlinedTextField(
                 value = codeInput,
                 onValueChange = onCodeInputChange,
-                label = { Text("QR URI o pair_code") },
+                label = { Text(stringResource(R.string.qr_or_pair_code)) },
                 visualTransformation = if (showCodeInput) VisualTransformation.None else PasswordVisualTransformation(),
                 trailingIcon = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = onToggleShowCodeInput) {
                             Icon(
                                 imageVector = if (showCodeInput) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                contentDescription = if (showCodeInput) "Hide pair code" else "Show pair code"
+                                contentDescription = stringResource(if (showCodeInput) R.string.hide_pair_code else R.string.show_pair_code)
                             )
                         }
                         IconButton(onClick = onRequestScanQr) {
                             Icon(
                                 painter = painterResource(id = AndroidR.drawable.ic_menu_camera),
-                                contentDescription = "Escanear QR"
+                                contentDescription = stringResource(R.string.scan_qr)
                             )
                         }
                     }
@@ -149,10 +152,10 @@ fun RouterPairingPanel(
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f)),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Unpair")
+                    Text(stringResource(R.string.unpair))
                 }
                 Button(onClick = onRequestPairRouter, modifier = Modifier.weight(1f)) {
-                    Text("Pair")
+                    Text(stringResource(R.string.pair))
                 }
             }
         }
@@ -174,28 +177,28 @@ fun RouterNetworkSignaturePanel(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             CardHeaderWithInfo(
-                title = "Network signature",
-                infoText = "Readable summary of the network signature detected by the daemon."
+                title = stringResource(R.string.network_signature),
+                infoText = stringResource(R.string.network_signature_info)
             )
             Text(
-                "ID (BSSID): ${if (hideIp) "Hidden" else bssid.ifBlank { "-" }}",
+                stringResource(R.string.bssid_value, if (hideIp) stringResource(R.string.hidden) else bssid.ifBlank { "-" }),
                 style = MaterialTheme.typography.bodyMedium
             )
-            Text("Band: ${band.ifBlank { "-" }}", style = MaterialTheme.typography.bodySmall)
-            Text("Channel: ${channel.ifBlank { "-" }}", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.band_value, band.ifBlank { "-" }), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.channel_value, channel.ifBlank { "-" }), style = MaterialTheme.typography.bodySmall)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Width: ${width.ifBlank { "-" }}", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.width_value, width.ifBlank { "-" }), style = MaterialTheme.typography.bodySmall)
                 if (widthIsInferred) {
                     Icon(
                         painter = painterResource(id = AndroidR.drawable.ic_menu_view),
-                        contentDescription = "Inferred width",
+                        contentDescription = stringResource(R.string.inferred_width),
                         modifier = Modifier.size(14.dp),
                         tint = MaterialTheme.colorScheme.primary
                     )
-                    Text("inferred", style = MaterialTheme.typography.labelSmall)
+                    Text(stringResource(R.string.inferred), style = MaterialTheme.typography.labelSmall)
                 }
             }
         }
@@ -213,8 +216,8 @@ fun RouterChannelAnalysisPanel(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             CardHeaderWithInfo(
-                title = "Channel analysis",
-                infoText = "Request recommendation of the best available channel from the router."
+                title = stringResource(R.string.channel_analysis),
+                infoText = stringResource(R.string.channel_analysis_info)
             )
             Button(
                 onClick = onRequestChannelScan,
@@ -222,11 +225,11 @@ fun RouterChannelAnalysisPanel(
                 enabled = paired
             ) {
                 Icon(Icons.Outlined.Wifi, contentDescription = null)
-                Text("  Analyze Channels")
+                Text("  " + stringResource(R.string.analyze_channels))
             }
             if (!paired) {
                 Text(
-                    "Pair the router to enable channel analysis",
+                    stringResource(R.string.pair_to_analyze_channels),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

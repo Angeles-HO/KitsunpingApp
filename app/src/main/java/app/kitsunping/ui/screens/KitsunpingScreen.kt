@@ -59,6 +59,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.kitsunping.R
@@ -218,9 +219,9 @@ fun KitsunpingApp(
                     val title = when (currentTab) {
                         MainTab.HOME -> "Kitsunping"
                         MainTab.ROUTER -> "Router"
-                        MainTab.APPS -> "Prioridades"
-                        MainTab.SPEED -> "Speed test"
-                        MainTab.SETTINGS -> "Ajustes"
+                        MainTab.APPS -> stringResource(R.string.priorities)
+                        MainTab.SPEED -> stringResource(R.string.speed_test)
+                        MainTab.SETTINGS -> stringResource(R.string.settings)
                     }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -245,8 +246,8 @@ fun KitsunpingApp(
                 NavigationBarItem(
                     selected = currentTab == MainTab.HOME,
                     onClick = { currentTab = MainTab.HOME },
-                    icon = { Icon(Icons.Outlined.Home, contentDescription = "Inicio") },
-                    label = { Text("Inicio") }
+                    icon = { Icon(Icons.Outlined.Home, contentDescription = stringResource(R.string.home)) },
+                    label = { Text(stringResource(R.string.home)) }
                 )
                 NavigationBarItem(
                     selected = currentTab == MainTab.ROUTER,
@@ -263,14 +264,14 @@ fun KitsunpingApp(
                 NavigationBarItem(
                     selected = currentTab == MainTab.SPEED,
                     onClick = { currentTab = MainTab.SPEED },
-                    icon = { Icon(Icons.Outlined.Search, contentDescription = "Speed test") },
-                    label = { Text("Test") }
+                    icon = { Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.speed_test)) },
+                    label = { Text(stringResource(R.string.test)) }
                 )
                 NavigationBarItem(
                     selected = currentTab == MainTab.SETTINGS,
                     onClick = { currentTab = MainTab.SETTINGS },
-                    icon = { Icon(Icons.Outlined.Settings, contentDescription = "Ajustes") },
-                    label = { Text("Ajustes") }
+                    icon = { Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.settings)) },
+                    label = { Text(stringResource(R.string.settings)) }
                 )
             }
         }
@@ -279,7 +280,7 @@ fun KitsunpingApp(
             AlertDialog(
                 onDismissRequest = onDismissDialog,
                 confirmButton = {
-                    Button(onClick = onDismissDialog) { Text(text = "Close") }
+                    Button(onClick = onDismissDialog) { Text(text = stringResource(R.string.close)) }
                 },
                 title = { Text(text = advancedDialog.title) },
                 text = {
@@ -482,9 +483,9 @@ private fun ModuleIntegrityOverlay(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(text = "Integrity Check", style = MaterialTheme.typography.titleMedium)
+                    Text(text = stringResource(R.string.integrity_check), style = MaterialTheme.typography.titleMedium)
                     IconButton(onClick = onClose) {
-                        Icon(Icons.Outlined.Close, contentDescription = "Close integrity view")
+                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.close_integrity_view))
                     }
                 }
                 if (loading) {
@@ -494,7 +495,7 @@ private fun ModuleIntegrityOverlay(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.5.dp)
-                        Text(text = "Executing verification...")
+                        Text(text = stringResource(R.string.executing_verification))
                     }
                 }
                 Text(
@@ -509,10 +510,10 @@ private fun ModuleIntegrityOverlay(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Button(onClick = onRefresh, modifier = Modifier.weight(1f), enabled = !loading) {
-                        Text("Recheck")
+                        Text(stringResource(R.string.recheck))
                     }
                     Button(onClick = onClose, modifier = Modifier.weight(1f)) {
-                        Text("Close")
+                        Text(stringResource(R.string.close))
                     }
                 }
             }
