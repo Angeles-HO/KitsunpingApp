@@ -64,6 +64,7 @@ class MainActivity : ComponentActivity() {
     private var routerPairing by mutableStateOf(RouterPairingState())
     private var routerSignatureUi by mutableStateOf(RouterSignatureUi())
     private var installedApps by mutableStateOf<List<InstalledAppEntry>>(emptyList())
+    private var defaultDns by mutableStateOf("")
     private var appPolicies by mutableStateOf<Map<String, TargetPolicyRule>>(emptyMap())
     private var runtimePolicies by mutableStateOf<Map<String, TargetPolicyRule>>(emptyMap())
     private var policySyncSummary by mutableStateOf<List<String>>(emptyList())
@@ -374,8 +375,12 @@ class MainActivity : ComponentActivity() {
                     onRequestRunCommand = { title, cmd -> runRootCommandCapture(title, cmd) },
                     onRequestModuleIntegrityCheck = { runModuleIntegrityCheck() },
                     onRequestRunSpeedTest = { config: SpeedTestRunConfig -> speedTestRunner.start(config) },
-                    onRequestSaveAppPolicy = { packageName, profile, priority, enabled ->
-                        saveAppPolicy(packageName, profile, priority, enabled)
+                    defaultDns = defaultDns,
+                    onRequestSaveDefaultDns = { choice ->
+                        saveDefaultDns(choice)
+                    },
+                    onRequestSaveAppPolicy = { packageName, profile, priority, enabled, dns ->
+                        saveAppPolicy(packageName, profile, priority, enabled, dns)
                     },
                     onRequestDeleteAppPolicy = { packageName ->
                         deleteAppPolicy(packageName)
@@ -1185,18 +1190,34 @@ class MainActivity : ComponentActivity() {
         val storedPolicies = policyRepository.loadPolicies()
         val runtimeTargetRaw = moduleFileGateway.read(MODULE_TARGET_PROP_PATH)
         val runtimeModel = targetPolicyModelStore.importFromTargetProp(runtimeTargetRaw)
+        val dnsMode = rootCommandExecutor.runCapture("getprop persist.kitsunping.dns_mode").toString()
         runOnUiThread {
+            defaultDns = DnsChoice.normalize(dnsMode)
             installedApps = apps
             appPolicies = storedPolicies
             runtimePolicies = runtimeModel
         }
     }
 
-    private fun saveAppPolicy(packageName: String, profile: String, priority: String, enabled: Boolean) {
+    private fun saveDefaultDns(choice: String) {
+        val value = DnsChoice.normalize(choice).ifBlank { "auto" }
+        defaultDns = value
+        Thread {
+            // Choosing here turns the feature back on if a manual change had disabled it.
+            rootCommandExecutor.runCapture(
+                "setprop persist.kitsunping.dns_mode ${shQuote(value)}; " +
+                    "setprop persist.kitsunping.dns_apply ''; " +
+                    "[ -f $MODULE_AUTO_DNS_PATH ] && sh $MODULE_AUTO_DNS_PATH select"
+            )
+            runOnUiThread { Toast.makeText(this, "Default DNS saved", Toast.LENGTH_SHORT).show() }
+        }.start()
+    }
+
+    private fun saveAppPolicy(packageName: String, profile: String, priority: String, enabled: Boolean, dns: String) {
         val pkg = packageName.trim().lowercase()
         if (pkg.isBlank()) return
         val updated = appPolicies.toMutableMap().apply {
-            this[pkg] = TargetPolicyRule(profile = profile, priority = priority, enabled = enabled)
+            this[pkg] = TargetPolicyRule(profile = profile, priority = priority, enabled = enabled, dns = dns)
         }
         appPolicies = updated
         Thread {
@@ -1984,6 +2005,7 @@ class MainActivity : ComponentActivity() {
         private const val MODULE_ROOT = "/data/adb/modules/Kitsunping"
         private const val MODULE_CACHE_DIR = "$MODULE_ROOT/cache"
         private const val MODULE_TARGET_PROP_PATH = "$MODULE_ROOT/target.prop"
+        private const val MODULE_AUTO_DNS_PATH = "$MODULE_ROOT/network/dns/auto_dns.sh"
         private const val MODULE_TARGET_MODEL_JSON_PATH = "$MODULE_CACHE_DIR/target.model.json"
         private const val MODULE_POLICY_VERSION_PATH = "$MODULE_CACHE_DIR/policy.version"
         private const val ROUTER_PAIRING_CACHE_PATH = "$MODULE_CACHE_DIR/router.pairing.json"

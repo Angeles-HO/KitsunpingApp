@@ -60,6 +60,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import app.kitsunping.DnsChoice
 import app.kitsunping.InstalledAppEntry
 import app.kitsunping.TargetPolicyRule
 import app.kitsunping.ui.animation.AppMotion
@@ -73,6 +74,7 @@ private data class AppRuleUiModel(
     val profile: String,
     val priority: String,
     val enabled: Boolean,
+    val dns: String,
     val state: RuleStatus,
     val routerConnected: Boolean
 )
@@ -104,7 +106,9 @@ fun AppPrioritiesScreen(
     routerPaired: Boolean,
     reducedMotionEnabled: Boolean,
     applyInProgress: Boolean,
-    onRequestSaveAppPolicy: (String, String, String, Boolean) -> Unit,
+    defaultDns: String,
+    onRequestSaveDefaultDns: (String) -> Unit,
+    onRequestSaveAppPolicy: (String, String, String, Boolean, String) -> Unit,
     onRequestDeleteAppPolicy: (String) -> Unit,
     onRequestApplyPolicies: () -> Unit
 ) {
@@ -116,6 +120,14 @@ fun AppPrioritiesScreen(
     var selectedProfile by rememberSaveable { mutableStateOf("stable") }
     var selectedPriority by rememberSaveable { mutableStateOf("medium") }
     var selectedEnabled by rememberSaveable { mutableStateOf(true) }
+    var selectedDns by rememberSaveable { mutableStateOf("default") }
+    var selectedDnsHost by rememberSaveable { mutableStateOf("") }
+    var globalDns by rememberSaveable(defaultDns) {
+        mutableStateOf(DnsChoice.optionOf(defaultDns.ifBlank { "auto" }))
+    }
+    var globalDnsHost by rememberSaveable(defaultDns) {
+        mutableStateOf(defaultDns.removePrefix(DnsChoice.CUSTOM_PREFIX).takeIf { defaultDns.startsWith(DnsChoice.CUSTOM_PREFIX) }.orEmpty())
+    }
 
     val normalizedSearch = search.trim().lowercase()
     val appEntryByPackage = remember(installedApps) {
@@ -149,6 +161,7 @@ fun AppPrioritiesScreen(
             profile = rule.profile,
             priority = rule.priority,
             enabled = rule.enabled,
+            dns = rule.dns,
             state = resolveRuleState(
                 routerConnected = routerPaired,
                 rule = rule,
@@ -179,6 +192,8 @@ fun AppPrioritiesScreen(
         selectedProfile = "stable"
         selectedPriority = "medium"
         selectedEnabled = true
+        selectedDns = "default"
+        selectedDnsHost = ""
         editorVisible = true
     }
 
@@ -190,6 +205,8 @@ fun AppPrioritiesScreen(
         selectedProfile = rule.profile
         selectedPriority = rule.priority
         selectedEnabled = rule.enabled
+        selectedDns = DnsChoice.optionOf(rule.dns)
+        selectedDnsHost = if (selectedDns == "custom") rule.dns.removePrefix(DnsChoice.CUSTOM_PREFIX) else ""
         editorVisible = true
     }
 
@@ -266,6 +283,36 @@ fun AppPrioritiesScreen(
                             Text("Pending", style = MaterialTheme.typography.labelSmall)
                         }
 
+                    }
+                }
+            }
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    CardHeaderWithInfo(
+                        title = "Default DNS",
+                        infoText = "Encrypted DNS used by every app without its own choice. Changing it affects the whole phone."
+                    )
+                    DnsSelector(
+                        option = globalDns,
+                        options = DnsChoice.globalOptions,
+                        host = globalDnsHost,
+                        onOptionChange = { globalDns = it },
+                        onHostChange = { globalDnsHost = it }
+                    )
+                    Button(
+                        onClick = { onRequestSaveDefaultDns(dnsValue(globalDns, globalDnsHost)) },
+                        enabled = dnsInputValid(globalDns, globalDnsHost),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Save default DNS")
                     }
                 }
             }
@@ -438,7 +485,8 @@ fun AppPrioritiesScreen(
                                             TargetPolicyRule(
                                                 profile = cardEntry.profile,
                                                 priority = cardEntry.priority,
-                                                enabled = cardEntry.enabled
+                                                enabled = cardEntry.enabled,
+                                                dns = cardEntry.dns
                                             )
                                         )
                                     },
@@ -450,7 +498,8 @@ fun AppPrioritiesScreen(
                                             cardEntry.packageName,
                                             cardEntry.profile,
                                             cardEntry.priority,
-                                            nowEnabled
+                                            nowEnabled,
+                                            cardEntry.dns
                                         )
                                     },
                                     modifier = Modifier.weight(1f)
@@ -697,6 +746,14 @@ fun AppPrioritiesScreen(
                             onSelect = { selectedPriority = it }
                         )
 
+                        DnsSelector(
+                            option = selectedDns,
+                            options = DnsChoice.appOptions,
+                            host = selectedDnsHost,
+                            onOptionChange = { selectedDns = it },
+                            onHostChange = { selectedDnsHost = it }
+                        )
+
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -710,10 +767,16 @@ fun AppPrioritiesScreen(
                 confirmButton = {
                     Button(
                         onClick = {
-                            onRequestSaveAppPolicy(selectedPackage, selectedProfile, selectedPriority, selectedEnabled)
+                            onRequestSaveAppPolicy(
+                                selectedPackage,
+                                selectedProfile,
+                                selectedPriority,
+                                selectedEnabled,
+                                dnsValue(selectedDns, selectedDnsHost)
+                            )
                             editorVisible = false
                         },
-                        enabled = selectedPackage.isNotBlank()
+                        enabled = selectedPackage.isNotBlank() && dnsInputValid(selectedDns, selectedDnsHost)
                     ) {
                         Text("Save")
                     }
@@ -776,16 +839,60 @@ fun AppPrioritiesScreen(
     }
 }
 
+private fun dnsValue(option: String, host: String): String = when (option) {
+    "default" -> ""
+    "custom" -> DnsChoice.CUSTOM_PREFIX + host.trim().lowercase()
+    else -> option
+}
+
+private fun dnsInputValid(option: String, host: String): Boolean =
+    option != "custom" || DnsChoice.isValidHost(host)
+
+@Composable
+private fun DnsSelector(
+    option: String,
+    options: List<String>,
+    host: String,
+    onOptionChange: (String) -> Unit,
+    onHostChange: (String) -> Unit
+) {
+    SelectBoxField(
+        label = "DNS",
+        selectedValue = option,
+        options = options,
+        optionDescriptions = DnsChoice.descriptions.filterKeys { it in options },
+        displayName = DnsChoice::label,
+        onSelect = onOptionChange
+    )
+    if (option == "custom") {
+        OutlinedTextField(
+            value = host,
+            onValueChange = onHostChange,
+            label = { Text("DNS-over-TLS hostname") },
+            singleLine = true,
+            isError = host.isNotBlank() && !DnsChoice.isValidHost(host),
+            modifier = Modifier.fillMaxWidth()
+        )
+        Text(
+            text = "⚠ Not validated by Kitsunping. If it does not answer, the module goes back to the previous DNS.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.error
+        )
+    }
+}
+
 @Composable
 fun SelectBoxField(
     label: String,
     selectedValue: String,
     options: List<String>,
     optionDescriptions: Map<String, String> = emptyMap(),
+    displayName: ((String) -> String)? = null,
     onSelect: (String) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
     var infoVisible by remember { mutableStateOf(false) }
+    val nameOf: (String) -> String = displayName ?: { profileDisplayName(it) }
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -826,7 +933,7 @@ fun SelectBoxField(
                     options.forEach { option ->
                         val description = optionDescriptions[option].orEmpty()
                         Text(
-                            text = "${profileDisplayName(option)}: $description",
+                            text = "${nameOf(option)}: $description",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -843,7 +950,7 @@ fun SelectBoxField(
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp)
             ) {
                 Text(
-                    text = profileDisplayName(selectedValue),
+                    text = nameOf(selectedValue),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f),
                     maxLines = 1,
@@ -858,7 +965,7 @@ fun SelectBoxField(
             ) {
                 options.forEach { option ->
                     DropdownMenuItem(
-                        text = { Text(profileDisplayName(option)) },
+                        text = { Text(nameOf(option)) },
                         onClick = {
                             onSelect(option)
                             expanded = false

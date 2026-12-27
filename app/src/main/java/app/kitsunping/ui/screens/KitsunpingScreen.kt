@@ -161,7 +161,9 @@ fun KitsunpingApp(
     onRequestRunCommand: (String, String) -> Unit = { _, _ -> },
     onRequestModuleIntegrityCheck: () -> Unit = {},
     onRequestRunSpeedTest: (SpeedTestRunConfig) -> Unit = {},
-    onRequestSaveAppPolicy: (String, String, String, Boolean) -> Unit = { _, _, _, _ -> },
+    defaultDns: String = "",
+    onRequestSaveDefaultDns: (String) -> Unit = {},
+    onRequestSaveAppPolicy: (String, String, String, Boolean, String) -> Unit = { _, _, _, _, _ -> },
     onRequestDeleteAppPolicy: (String) -> Unit = {},
     onRequestApplyPolicies: () -> Unit = {}
 ) {
@@ -382,6 +384,8 @@ fun KitsunpingApp(
                     routerPaired = routerPaired,
                     reducedMotionEnabled = reducedMotionEnabled,
                     applyInProgress = policyApplyInProgress,
+                    defaultDns = defaultDns,
+                    onRequestSaveDefaultDns = onRequestSaveDefaultDns,
                     onRequestSaveAppPolicy = onRequestSaveAppPolicy,
                     onRequestDeleteAppPolicy = onRequestDeleteAppPolicy,
                     onRequestApplyPolicies = onRequestApplyPolicies
