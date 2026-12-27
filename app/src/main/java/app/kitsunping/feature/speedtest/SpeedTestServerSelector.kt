@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.wifi.WifiManager
+import app.kitsunping.R
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedReader
@@ -50,7 +51,7 @@ internal class SpeedTestServerSelector(
         onProgress: (String) -> Unit
     ): SpeedTestSelectionResult {
         cache.load(selectionContext)?.let { cached ->
-            onProgress("Validating cached server")
+            onProgress(context.getString(R.string.validating_cached_server))
             val validation = validateServer(cached)
             if (passesFinalThresholds(validation) && hasUsableHttps(cached)) {
                 return SpeedTestSelectionResult(
@@ -62,13 +63,13 @@ internal class SpeedTestServerSelector(
             }
         }
 
-        onProgress("Discovering nearby servers")
+        onProgress(context.getString(R.string.discovering_servers))
         val discoveredServers = discoverServers(selectionContext)
         if (discoveredServers.isEmpty()) {
             return fallbackSelection(onProgress)
         }
 
-        onProgress("Ronda 1: descarte rapido")
+        onProgress(context.getString(R.string.server_round_one))
         val round1 = discoveredServers.mapNotNull { server ->
             val metrics = probeServer(server, ROUND1_SAMPLE_COUNT)
             if (passesRound1Thresholds(metrics)) {
@@ -82,7 +83,7 @@ internal class SpeedTestServerSelector(
             return fallbackSelection(onProgress)
         }
 
-        onProgress("Ronda 2: estabilidad de candidatos")
+        onProgress(context.getString(R.string.server_round_two))
         val round2 = round1.mapNotNull { candidate ->
             val metrics = probeServer(candidate.server, ROUND2_SAMPLE_COUNT)
             if (passesRound2Thresholds(metrics)) {
@@ -96,7 +97,7 @@ internal class SpeedTestServerSelector(
             return fallbackSelection(onProgress)
         }
 
-        onProgress("Validando ganador")
+        onProgress(context.getString(R.string.validating_winner))
         val finalCandidates = round2.mapNotNull { candidate ->
             val metrics = validateServer(candidate.server)
             if (passesFinalThresholds(metrics) && hasUsableHttps(candidate.server)) {
@@ -117,7 +118,7 @@ internal class SpeedTestServerSelector(
     }
 
     private fun fallbackSelection(onProgress: (String) -> Unit): SpeedTestSelectionResult {
-        onProgress("Usando fallback publico")
+        onProgress(context.getString(R.string.using_public_fallback))
         val server = SpeedTestServerCatalog.fallbackPublic()
         val metrics = validateServer(server)
         return SpeedTestSelectionResult(

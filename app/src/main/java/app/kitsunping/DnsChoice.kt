@@ -13,16 +13,6 @@ object DnsChoice {
     /** Choices offered for one app: the default plus every global one. */
     val appOptions = listOf("default") + globalOptions
 
-    val descriptions = mapOf(
-        "default" to "Use the DNS selected as default.",
-        "auto" to "Fastest of the validated servers on the current network.",
-        "cloudflare" to "Validated. Fast general purpose resolver.",
-        "google" to "Validated. Stable general purpose resolver.",
-        "quad9" to "Validated. Blocks known malicious domains.",
-        "system" to "Leave the DNS of the phone and the network untouched.",
-        "custom" to "Your own server. Not validated by Kitsunping."
-    )
-
     private val hostPattern = Regex("[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+")
 
     fun isValidHost(host: String): Boolean = hostPattern.matches(host.trim().lowercase())
@@ -41,16 +31,5 @@ object DnsChoice {
         value.startsWith(CUSTOM_PREFIX) -> "custom"
         value.isBlank() -> "default"
         else -> value
-    }
-
-    fun label(option: String): String = when (option) {
-        "default" -> "Default"
-        "auto" -> "Automatic"
-        "cloudflare" -> "Cloudflare"
-        "google" -> "Google"
-        "quad9" -> "Quad9 (security)"
-        "system" -> "System (no change)"
-        "custom" -> "Custom (not validated)"
-        else -> option
     }
 }

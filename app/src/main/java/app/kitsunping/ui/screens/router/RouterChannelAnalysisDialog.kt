@@ -33,10 +33,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.kitsunping.R
 import kotlinx.coroutines.delay
 import org.json.JSONObject
 
@@ -137,6 +140,7 @@ fun ChannelAnalysisDialog(
     onReadApplyStatus: () -> String? = { null },
     currentChannelHint: String = "",
 ) {
+    val context = LocalContext.current
     var recommendation by remember { mutableStateOf<ChannelRecommendation?>(null) }
     var isLoading by remember { mutableStateOf(true) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -150,7 +154,7 @@ fun ChannelAnalysisDialog(
         isRefreshingApplyStatus = true
         val raw = onReadApplyStatus()
         if (raw.isNullOrBlank()) {
-            applyStatusText = "No recent channel-change status"
+            applyStatusText = context.getString(R.string.channel_no_recent_status)
             applyStatusIsError = false
             isRefreshingApplyStatus = false
             return
@@ -163,20 +167,20 @@ fun ChannelAnalysisDialog(
                 val channel = json.optInt("channel", -1)
                 val band = json.optString("band", "-")
                 val old = json.optString("old_channel", "-")
-                applyStatusText = "Applied: channel $channel ($band), before: $old"
+                applyStatusText = context.getString(R.string.channel_applied, channel, band, old)
                 applyStatusIsError = false
             } else {
-                val reason = json.optString("reason", "error_desconocido")
+                val reason = json.optString("reason", context.getString(R.string.unexpected_error))
                 val detail = json.optString("detail", "")
                 applyStatusText = if (detail.isNotBlank()) {
-                    "Error al aplicar: $reason ($detail)"
+                    context.getString(R.string.channel_apply_error_detail, reason, detail)
                 } else {
-                    "Error al aplicar: $reason"
+                    context.getString(R.string.channel_apply_error, reason)
                 }
                 applyStatusIsError = true
             }
         } catch (_: Exception) {
-            applyStatusText = "Unreadable state: ${raw.take(100)}"
+            applyStatusText = context.getString(R.string.channel_unreadable_status, raw.take(100))
             applyStatusIsError = true
         }
         isRefreshingApplyStatus = false
@@ -209,7 +213,7 @@ fun ChannelAnalysisDialog(
             }
 
             if (recommendation == null && attempts >= 60) {
-                errorMessage = "Tiempo de espera agotado. Intenta de nuevo."
+                errorMessage = context.getString(R.string.channel_timeout)
                 isLoading = false
             }
         } else {
@@ -252,16 +256,16 @@ fun ChannelAnalysisDialog(
                         ) {
                             Icon(Icons.Outlined.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text(if (recommendation!!.scoreGap >= 5) "Change Channel" else "Change Anyway")
+                            Text(stringResource(if (recommendation!!.scoreGap >= 5) R.string.change_channel else R.string.change_anyway))
                         }
                     }
                     Button(onClick = onDismiss) {
-                        Text(if (recommendation != null || errorMessage != null) "Close" else "Cancel")
+                        Text(stringResource(if (recommendation != null || errorMessage != null) R.string.close else AndroidR.string.cancel))
                     }
                 }
             },
             title = {
-                Text(if (recommendation != null) "Channel recommendation" else "Analyzing channels...")
+                Text(stringResource(if (recommendation != null) R.string.channel_recommendation else R.string.analyzing_channels))
             },
             text = {
                 Column(
@@ -286,7 +290,7 @@ fun ChannelAnalysisDialog(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            "Recommended channel:",
+                                            stringResource(R.string.recommended_channel),
                                             style = MaterialTheme.typography.labelMedium
                                         )
                                         Text(
@@ -299,7 +303,7 @@ fun ChannelAnalysisDialog(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        Text("Current channel:", style = MaterialTheme.typography.bodySmall)
+                                        Text(stringResource(R.string.current_channel), style = MaterialTheme.typography.bodySmall)
                                         Text(
                                             activeCurrentChannel?.toString() ?: "-",
                                             style = MaterialTheme.typography.bodyMedium
@@ -310,14 +314,14 @@ fun ChannelAnalysisDialog(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        Text("Score:", style = MaterialTheme.typography.bodySmall)
+                                        Text(stringResource(R.string.score_label), style = MaterialTheme.typography.bodySmall)
                                         Text("${recommendation!!.score}", style = MaterialTheme.typography.bodyMedium)
                                     }
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        Text("Mejora:", style = MaterialTheme.typography.bodySmall)
+                                        Text(stringResource(R.string.improvement_label), style = MaterialTheme.typography.bodySmall)
                                         Text(
                                             "+${recommendation!!.scoreGap}",
                                             style = MaterialTheme.typography.bodyMedium,
@@ -331,21 +335,21 @@ fun ChannelAnalysisDialog(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        Text("Band:", style = MaterialTheme.typography.bodySmall)
+                                        Text(stringResource(R.string.band_label), style = MaterialTheme.typography.bodySmall)
                                         Text("${recommendation!!.band}", style = MaterialTheme.typography.bodyMedium)
                                     }
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        Text("RF Model:", style = MaterialTheme.typography.bodySmall)
+                                        Text(stringResource(R.string.rf_model_label), style = MaterialTheme.typography.bodySmall)
                                         Text("${recommendation!!.rfModel}", style = MaterialTheme.typography.bodySmall)
                                     }
 
                                     if (recommendation!!.scoreGap >= 15) {
                                         Spacer(modifier = Modifier.height(8.dp))
                                         Text(
-                                            "⚡ Mejora significativa disponible",
+                                            stringResource(R.string.significant_improvement),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.fillMaxWidth(),
@@ -356,7 +360,7 @@ fun ChannelAnalysisDialog(
                                     if (alreadyOnRecommended) {
                                         Spacer(modifier = Modifier.height(8.dp))
                                         Text(
-                                            "You are on the recommended channel",
+                                            stringResource(R.string.already_recommended_channel),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.fillMaxWidth(),
@@ -373,9 +377,9 @@ fun ChannelAnalysisDialog(
                                         if (isRefreshingApplyStatus) {
                                             CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                                             Spacer(modifier = Modifier.width(8.dp))
-                                            Text("Refrescando estado...")
+                                            Text(stringResource(R.string.refreshing_status))
                                         } else {
-                                            Text("Refrescar estado")
+                                            Text(stringResource(R.string.refresh_status))
                                         }
                                     }
 
@@ -428,7 +432,7 @@ fun ChannelAnalysisDialog(
                             )
                             Spacer(modifier = Modifier.height(16.dp))
                             Text(
-                                "Requesting router analysis...",
+                                stringResource(R.string.requesting_router_analysis),
                                 style = MaterialTheme.typography.bodySmall,
                                 textAlign = TextAlign.Center
                             )
@@ -443,12 +447,12 @@ fun ChannelAnalysisDialog(
         AlertDialog(
             onDismissRequest = { showConfirmation = false },
             title = {
-                Text("Change Wi-Fi channel?", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.change_wifi_channel_question), style = MaterialTheme.typography.titleMedium)
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        "The router Wi-Fi channel will be changed to ${recommendation!!.channel} (band ${recommendation!!.band}).",
+                        stringResource(R.string.channel_change_description, recommendation!!.channel, recommendation!!.band),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Card(
@@ -472,12 +476,12 @@ fun ChannelAnalysisDialog(
                             )
                             Column {
                                 Text(
-                                    "Warning",
+                                    stringResource(R.string.warning),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.error
                                 )
                                 Text(
-                                    "Your Wi-Fi connection will be lost for ~10 seconds on both bands (2.4GHz + 5GHz).",
+                                    stringResource(R.string.channel_change_disconnect_warning),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
@@ -485,7 +489,7 @@ fun ChannelAnalysisDialog(
                         }
                     }
                     Text(
-                        "Do you confirm the change?",
+                        stringResource(R.string.confirm_change_question),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold
                     )
@@ -496,7 +500,7 @@ fun ChannelAnalysisDialog(
                     onClick = {
                         onApplyChannelChange(recommendation!!.channel, recommendation!!.band)
                         showConfirmation = false
-                        applyStatusText = "Change requested. Waiting for router confirmation..."
+                        applyStatusText = context.getString(R.string.channel_change_requested)
                         applyStatusIsError = false
                         applyStatusTrigger += 1
                     },
@@ -506,12 +510,12 @@ fun ChannelAnalysisDialog(
                     ),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f))
                 ) {
-                    Text("Yes, change")
+                    Text(stringResource(R.string.confirm_channel_change))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showConfirmation = false }) {
-                    Text("Cancel")
+                    Text(stringResource(AndroidR.string.cancel))
                 }
             }
         )

@@ -26,9 +26,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.kitsunping.R
 import app.kitsunping.ui.components.CardHeaderWithInfo
+import app.kitsunping.ui.screens.displayModuleValue
 import app.kitsunping.ui.utils.formatEpoch
 import java.util.Locale
 
@@ -56,11 +59,11 @@ fun SpeedTestScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 CardHeaderWithInfo(
-                    title = "Speed test",
-                    infoText = "Feature decoupled from the root module. It uses public transport from the app and should not be interpreted as a direct proof of module impact."
+                    title = stringResource(R.string.speed_test),
+                    infoText = stringResource(R.string.speed_test_info)
                 )
                 Text(
-                    text = state.statusMessage,
+                    text = if (state.phase == SpeedTestPhase.IDLE) stringResource(R.string.ready_to_measure) else state.statusMessage,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium
                 )
@@ -82,10 +85,10 @@ fun SpeedTestScreen(
                     enabled = !state.isRunning,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(if (state.isRunning) "Measuring..." else "Executing speed test")
+                    Text(stringResource(if (state.isRunning) R.string.measuring else R.string.run_speed_test))
                 }
                 Text(
-                    text = "Current config: ${state.parallelStreams} parallel streams · ${state.testDurationSec}s",
+                    text = stringResource(R.string.speed_test_config_value, state.parallelStreams, state.testDurationSec),
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -97,22 +100,24 @@ fun SpeedTestScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 CardHeaderWithInfo(
-                    title = "Server",
-                    infoText = "The app chooses a server in rounds with local cache and final validation. This remains decoupled from the root module."
+                    title = stringResource(R.string.server),
+                    infoText = stringResource(R.string.server_info)
                 )
-                MetricRow(label = "Provider", value = state.serverLabel.ifBlank { "Pending" })
-                MetricRow(label = "ID", value = state.serverId.ifBlank { "Pending" })
-                MetricRow(label = "Host", value = state.serverHost.ifBlank { "Pending" })
-                MetricRow(label = "Server country", value = state.serverCountry.ifBlank { "no data" })
-                MetricRow(label = "SIM country", value = state.countryHint.ifBlank { "no hint" })
-                MetricRow(label = "Carrier", value = state.operatorHint.ifBlank { "no data" })
-                MetricRow(label = "Network", value = state.networkTypeLabel.ifBlank { "no data" })
-                MetricRow(label = "Source", value = selectionSourceLabel(state.selectionSource))
-                MetricRow(label = "Parallel streams", value = state.parallelStreams.toString())
-                MetricRow(label = "Duration", value = "${state.testDurationSec}s")
+                val pending = stringResource(R.string.pending)
+                val noData = stringResource(R.string.no_data)
+                MetricRow(label = stringResource(R.string.provider), value = state.serverLabel.ifBlank { pending })
+                MetricRow(label = "ID", value = state.serverId.ifBlank { pending })
+                MetricRow(label = "Host", value = state.serverHost.ifBlank { pending })
+                MetricRow(label = stringResource(R.string.server_country), value = state.serverCountry.ifBlank { noData })
+                MetricRow(label = stringResource(R.string.sim_country), value = state.countryHint.ifBlank { noData })
+                MetricRow(label = stringResource(R.string.carrier), value = state.operatorHint.ifBlank { noData })
+                MetricRow(label = stringResource(R.string.network), value = if (state.networkTypeLabel.isBlank()) noData else displayModuleValue(state.networkTypeLabel))
+                MetricRow(label = stringResource(R.string.source), value = selectionSourceLabel(state.selectionSource))
+                MetricRow(label = stringResource(R.string.parallel_streams), value = state.parallelStreams.toString())
+                MetricRow(label = stringResource(R.string.duration), value = "${state.testDurationSec}s")
                 MetricRow(
-                    label = "Last run",
-                    value = state.lastUpdatedAtMs?.let { formatEpoch(it / 1000) } ?: "no data"
+                    label = stringResource(R.string.last_run),
+                    value = state.lastUpdatedAtMs?.let { formatEpoch(it / 1000, noData) } ?: noData
                 )
             }
         }
@@ -123,8 +128,8 @@ fun SpeedTestScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 CardHeaderWithInfo(
-                    title = "Results",
-                    infoText = "The app shows the four metrics users usually expect: ping, jitter, download, and upload. These are transport metrics observed by the app, not a direct verdict of module impact."
+                    title = stringResource(R.string.results),
+                    infoText = stringResource(R.string.results_info)
                 )
                 Card(
                     colors = CardDefaults.cardColors(
@@ -132,7 +137,7 @@ fun SpeedTestScreen(
                     )
                 ) {
                     Text(
-                        text = "Reference: ping comes from TCP validation against the selected server. Jitter reflects variation between consecutive samples from the same server.",
+                        text = stringResource(R.string.speed_test_reference),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(12.dp)
@@ -191,19 +196,19 @@ private fun SpeedTestConfigDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             Button(onClick = { onConfirm(parallelStreams, durationSec) }) {
-                Text("Iniciar")
+                Text(stringResource(R.string.start))
             }
         },
         dismissButton = {
             OutlinedButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(android.R.string.cancel))
             }
         },
-        title = { Text("Configurar speed test") },
+        title = { Text(stringResource(R.string.configure_speed_test)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Parallel streams")
+                    Text(stringResource(R.string.parallel_streams))
                     OptionRow(
                         options = listOf(1, 2, 3, 4, 5, 6),
                         selected = parallelStreams,
@@ -212,7 +217,7 @@ private fun SpeedTestConfigDialog(
                     )
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Final test duration")
+                    Text(stringResource(R.string.final_test_duration))
                     OptionRow(
                         options = listOf(5, 10, 15, 20),
                         selected = durationSec,
@@ -285,8 +290,8 @@ private fun MetricsStrip(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            MetricCard(label = "Down", value = downloadMbps?.let { formatMbps(it) } ?: "-", modifier = Modifier.weight(1f))
-            MetricCard(label = "Up", value = uploadMbps?.let { formatMbps(it) } ?: "-", modifier = Modifier.weight(1f))
+            MetricCard(label = stringResource(R.string.download), value = downloadMbps?.let { formatMbps(it) } ?: "-", modifier = Modifier.weight(1f))
+            MetricCard(label = stringResource(R.string.upload), value = uploadMbps?.let { formatMbps(it) } ?: "-", modifier = Modifier.weight(1f))
         }
     }
 }
@@ -317,17 +322,16 @@ private fun MetricRow(label: String, value: String) {
     }
 }
 
-private fun phaseLabel(phase: SpeedTestPhase): String {
-    return when (phase) {
-        SpeedTestPhase.IDLE -> "Listo"
-        SpeedTestPhase.SELECTING_SERVER -> "Selecting server"
-        SpeedTestPhase.MEASURING_LATENCY -> "Midiendo latencia"
-        SpeedTestPhase.MEASURING_DOWNLOAD -> "Midiendo descarga"
-        SpeedTestPhase.MEASURING_UPLOAD -> "Midiendo subida"
-        SpeedTestPhase.COMPLETED -> "Completado"
-        SpeedTestPhase.FAILED -> "With error"
-    }
-}
+@Composable
+private fun phaseLabel(phase: SpeedTestPhase): String = stringResource(when (phase) {
+    SpeedTestPhase.IDLE -> R.string.test_ready
+    SpeedTestPhase.SELECTING_SERVER -> R.string.selecting_server
+    SpeedTestPhase.MEASURING_LATENCY -> R.string.measuring_latency
+    SpeedTestPhase.MEASURING_DOWNLOAD -> R.string.measuring_download
+    SpeedTestPhase.MEASURING_UPLOAD -> R.string.measuring_upload
+    SpeedTestPhase.COMPLETED -> R.string.test_completed
+    SpeedTestPhase.FAILED -> R.string.test_failed
+})
 
 private fun formatMs(value: Double): String {
     return String.format(Locale.US, "%.0f ms", value)
@@ -337,11 +341,12 @@ private fun formatMbps(value: Double): String {
     return String.format(Locale.US, "%.2f Mbps", value)
 }
 
+@Composable
 private fun selectionSourceLabel(source: String): String {
     return when (source.lowercase(Locale.US)) {
-        "cache" -> "cache"
-        "discovery" -> "discovery"
-        "fallback_public" -> "fallback publico"
-        else -> source.ifBlank { "no data" }
+        "cache" -> stringResource(R.string.source_cache)
+        "discovery" -> stringResource(R.string.source_discovery)
+        "fallback_public" -> stringResource(R.string.source_public_fallback)
+        else -> source.ifBlank { stringResource(R.string.no_data) }
     }
 }

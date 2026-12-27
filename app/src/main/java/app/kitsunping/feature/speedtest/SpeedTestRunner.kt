@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import app.kitsunping.R
 import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
@@ -35,7 +36,7 @@ class SpeedTestRunner(
             var state = SpeedTestUiState(
                 isRunning = true,
                 phase = SpeedTestPhase.SELECTING_SERVER,
-                statusMessage = "Selecting public server",
+                statusMessage = context.getString(R.string.selecting_public_server),
                 parallelStreams = config.parallelStreams,
                 testDurationSec = config.testDurationSec
             )
@@ -57,7 +58,7 @@ class SpeedTestRunner(
                     networkTypeLabel = selectionContext.networkType,
                     selectionSource = selection.source.name.lowercase(),
                     phase = SpeedTestPhase.MEASURING_DOWNLOAD,
-                    statusMessage = "Server ready, starting download",
+                    statusMessage = context.getString(R.string.server_ready_download),
                     parallelStreams = config.parallelStreams,
                     testDurationSec = config.testDurationSec,
                     pingMs = selection.pingMs,
@@ -68,7 +69,7 @@ class SpeedTestRunner(
                 val downloadMbps = measureDownloadMbps(server.downloadUrl, config)
                 state = state.copy(
                     phase = SpeedTestPhase.MEASURING_UPLOAD,
-                    statusMessage = "Descarga medida, iniciando subida",
+                    statusMessage = context.getString(R.string.download_done_upload),
                     downloadMbps = downloadMbps
                 )
                 publish(state)
@@ -77,7 +78,7 @@ class SpeedTestRunner(
                 state = state.copy(
                     isRunning = false,
                     phase = SpeedTestPhase.COMPLETED,
-                    statusMessage = "Measurement completed",
+                    statusMessage = context.getString(R.string.measurement_completed),
                     uploadMbps = uploadMbps,
                     errorMessage = null,
                     lastUpdatedAtMs = System.currentTimeMillis()
@@ -88,8 +89,8 @@ class SpeedTestRunner(
                     state.copy(
                         isRunning = false,
                         phase = SpeedTestPhase.FAILED,
-                        statusMessage = "Measurement failed",
-                        errorMessage = error.message ?: "Unexpected error",
+                        statusMessage = context.getString(R.string.measurement_failed),
+                        errorMessage = error.message ?: context.getString(R.string.unexpected_error),
                         lastUpdatedAtMs = System.currentTimeMillis()
                     )
                 )

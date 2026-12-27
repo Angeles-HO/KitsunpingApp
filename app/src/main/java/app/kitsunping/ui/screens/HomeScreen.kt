@@ -35,9 +35,11 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kitsunping.ModuleSnapshot
+import app.kitsunping.R
 import app.kitsunping.ui.animation.AppMotion
 import app.kitsunping.ui.components.CardHeaderWithInfo
 import app.kitsunping.ui.screens.panels.HomeActiveTransportPanel
@@ -79,8 +81,9 @@ fun HomeScreen(
     val profileCurrent = snapshot.policyCurrent.ifBlank { daemon["profile"].orEmpty().ifBlank { "unknown" } }
     val profileTarget = snapshot.policyTarget.ifBlank { snapshot.policyRequest.ifBlank { "unknown" } }
     val calibrateState = snapshot.policyEvent.calibrateState.ifBlank { "unknown" }
-    val daemonUpdated = formatEpoch(snapshot.policyEvent.ts)
-    val daemonCheckedAt = formatEpoch(daemonRuntime.checkedAt)
+    val noData = stringResource(R.string.no_data)
+    val daemonUpdated = formatEpoch(snapshot.policyEvent.ts, noData)
+    val daemonCheckedAt = formatEpoch(daemonRuntime.checkedAt, noData)
     val caps = extractCapabilities(snapshot.lastEvent.details)
     val hasHardwareOptimized = caps.any { it in setOf("mu-mimo", "mumimo", "bss", "bss-coloring", "bsscoloring") }
     val emaHistory = rememberEmaHistory(sampleRaw = daemon["composite_ema"], windowMs = 60_000L, maxPoints = 120)
@@ -158,8 +161,8 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     CardHeaderWithInfo(
-                        title = "Wi-Fi details",
-                        infoText = "Card prioritized when the active transport is Wi-Fi."
+                        title = stringResource(R.string.wifi_details),
+                        infoText = stringResource(R.string.wifi_details_info)
                     )
                     if (hasHardwareOptimized) {
                         Card(
@@ -168,7 +171,7 @@ fun HomeScreen(
                             )
                         ) {
                             Text(
-                                text = "Hardware Optimized",
+                                text = stringResource(R.string.hardware_optimized),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
@@ -176,9 +179,9 @@ fun HomeScreen(
                         }
                     }
                     Text("RSSI: $rssiDbm dBm", style = MaterialTheme.typography.bodyMedium)
-                    Text("Network state: $wifiState", style = MaterialTheme.typography.bodySmall)
-                    Text("Wi-Fi latency: ${latencyUi.label}", style = MaterialTheme.typography.bodySmall)
-                    Text("Source: ${latencyUi.source}", style = MaterialTheme.typography.labelSmall)
+                    Text(stringResource(R.string.network_state_value, displayModuleValue(wifiState)), style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.wifi_latency_value, latencyUi.label), style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.source_value, latencyUi.source), style = MaterialTheme.typography.labelSmall)
                     ProbeSemaphore(probeOk = probeOk, activeColor = connectionAccentColor)
                     if (caps.isNotEmpty()) {
                         CapabilityRow(caps)
@@ -274,7 +277,7 @@ private fun AdaptiveQualityGauge(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = if (transport == "wifi") "Modo Wi-Fi" else "Modo Mobile",
+                text = stringResource(if (transport == "wifi") R.string.wifi_mode else R.string.mobile_mode),
                 style = MaterialTheme.typography.labelLarge
             )
             Box(contentAlignment = Alignment.Center) {
@@ -295,9 +298,9 @@ private fun AdaptiveQualityGauge(
             Text(
                 text = when {
                     scoreValue == null -> "N/A"
-                    scoreValue > 75 -> "Speed"
-                    scoreValue >= 40 -> "Stable"
-                    else -> "Bad"
+                    scoreValue > 75 -> stringResource(R.string.quality_speed)
+                    scoreValue >= 40 -> stringResource(R.string.quality_stable)
+                    else -> stringResource(R.string.quality_bad)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = color
@@ -323,7 +326,7 @@ private fun ProbeSemaphore(probeOk: Boolean, activeColor: Color) {
             drawCircle(color = signalColor)
         }
         Text(
-            text = if (probeOk) "Internet active" else "Limbo / no output",
+            text = stringResource(if (probeOk) R.string.internet_active else R.string.internet_unavailable),
             color = signalColor,
             style = MaterialTheme.typography.bodyMedium
         )
@@ -371,9 +374,9 @@ private fun ScoreGauge(
             Text(
                 text = when {
                     scoreValue == null -> "N/A"
-                    scoreValue >= 75 -> "Speed"
-                    scoreValue >= 45 -> "Stable"
-                    else -> "Bad"
+                    scoreValue >= 75 -> stringResource(R.string.quality_speed)
+                    scoreValue >= 45 -> stringResource(R.string.quality_stable)
+                    else -> stringResource(R.string.quality_bad)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = color
@@ -437,7 +440,7 @@ private fun EmaSparkline(points: List<EmaPoint>, modifier: Modifier = Modifier) 
     Card(modifier = modifier) {
         if (sanitized.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Not enough data", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.not_enough_data), style = MaterialTheme.typography.bodySmall)
             }
             return@Card
         }
