@@ -58,6 +58,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -550,7 +551,10 @@ fun AppPrioritiesScreen(
         if (editorVisible) {
             AlertDialog(
                 onDismissRequest = { editorVisible = false },
-                modifier = Modifier.fillMaxWidth(0.96f),
+                // Keeps the buttons clear of the system bars; the content scrolls.
+                modifier = Modifier
+                    .fillMaxWidth(0.96f)
+                    .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.85f).dp),
                 properties = DialogProperties(usePlatformDefaultWidth = false),
                 title = {
                     Text(stringResource(if (editorMode == EditorMode.ADD) R.string.add_profile else R.string.edit_profile))
