@@ -4,7 +4,14 @@ plugins {
 }
 
 def signingProps = new Properties()
+// A keystore.properties in the checkout wins; otherwise the per-machine store
+// shared with Kitsune-Re (tools/signing/signing.sh there). storeFile is relative to it.
 def signingPropsFile = rootProject.file("keystore.properties")
+if (!signingPropsFile.isFile()) {
+    signingPropsFile = new File(
+        System.getenv("KITSUNE_SIGNING_DIR") ?: "${System.getProperty('user.home')}/.kitsune-signing",
+        "kitsunping/keystore.properties")
+}
 if (signingPropsFile.exists()) {
     signingPropsFile.withInputStream { signingProps.load(it) }
 }
@@ -26,7 +33,7 @@ android {
     signingConfigs {
         release {
             if (signingPropsFile.exists()) {
-                storeFile rootProject.file(signingProps['storeFile'])
+                storeFile signingPropsFile.parentFile.toPath().resolve(signingProps['storeFile']).toFile()
                 storePassword signingProps['storePassword']
                 keyAlias signingProps['keyAlias']
                 keyPassword signingProps['keyPassword']
