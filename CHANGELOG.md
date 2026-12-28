@@ -1,9 +1,10 @@
 # Changelog
 
-## 2.3 - Unreleased
+## 2.3 - Release
 
 ### Added
 
+- DNS choice, globally or per app, and "Measure DNS" to find the fastest public server (needs module 7.0.4 or newer).
 - In-app update offer (now or later) based on the latest GitHub release, with a switch in Settings.
 - One-tap connection modes, including automatic.
 - README in English and Spanish.
