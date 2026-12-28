@@ -29,10 +29,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material3.AlertDialog
@@ -263,13 +263,13 @@ fun KitsunpingApp(
                 NavigationBarItem(
                     selected = currentTab == MainTab.APPS,
                     onClick = { currentTab = MainTab.APPS },
-                    icon = { Icon(Icons.Outlined.CheckCircle, contentDescription = "Apps") },
+                    icon = { Icon(Icons.Outlined.Apps, contentDescription = "Apps") },
                     label = { Text("Apps") }
                 )
                 NavigationBarItem(
                     selected = currentTab == MainTab.SPEED,
                     onClick = { currentTab = MainTab.SPEED },
-                    icon = { Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.speed_test)) },
+                    icon = { Icon(Icons.Outlined.Speed, contentDescription = stringResource(R.string.speed_test)) },
                     label = { Text(stringResource(R.string.test)) }
                 )
                 NavigationBarItem(
@@ -348,7 +348,8 @@ fun KitsunpingApp(
                     onRequestStart = onRequestStart,
                     onRequestRestart = onRequestRestart,
                     onRequestCalibrate = onRequestCalibrate,
-                    onRequestProfile = onRequestProfile
+                    onRequestProfile = onRequestProfile,
+                    onRequestOpenSpeedTest = { currentTab = MainTab.SPEED }
                 )
 
                 MainTab.ROUTER -> RouterScreen(

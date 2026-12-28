@@ -7,7 +7,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 private val TitleFont = FontFamily.SansSerif
-private val TechnicalFont = FontFamily.Monospace
 
 val Typography = Typography(
 	headlineLarge = TextStyle(
@@ -59,7 +58,7 @@ val Typography = Typography(
 		letterSpacing = 0.1.sp
 	),
 	bodySmall = TextStyle(
-		fontFamily = TechnicalFont,
+		fontFamily = TitleFont,
 		fontWeight = FontWeight.Normal,
 		fontSize = 12.sp,
 		lineHeight = 18.sp,
@@ -80,7 +79,7 @@ val Typography = Typography(
 		letterSpacing = 0.35.sp
 	),
 	labelSmall = TextStyle(
-		fontFamily = TechnicalFont,
+		fontFamily = TitleFont,
 		fontWeight = FontWeight.Medium,
 		fontSize = 11.sp,
 		lineHeight = 16.sp,

@@ -98,7 +98,8 @@ data class ModuleSnapshot(
     val conflictStatus: ConflictStatus,
     val targetState: String,
     val targetStateReason: String,
-    val targetStateHistory: List<String>
+    val targetStateHistory: List<String>,
+    val policyRequestPriority: String = ""
 ) {
     companion object {
         fun empty(): ModuleSnapshot = ModuleSnapshot(

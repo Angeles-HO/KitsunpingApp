@@ -369,4 +369,27 @@
     <string name="dns_desc_quad9">Validated. Blocks known malicious domains.</string>
     <string name="dns_desc_system">Leave the DNS of the phone and the network untouched.</string>
     <string name="dns_desc_custom">Your own server. Not validated by Kitsunping.</string>
+    <string name="hero_good">Great connection</string>
+    <string name="hero_ok">Fair connection</string>
+    <string name="hero_bad">Weak connection</string>
+    <string name="hero_loading">Checking your network…</string>
+    <string name="hero_stopped">Kitsunping is off</string>
+    <string name="hero_stopped_hint">Turn it on so it can tune your network.</string>
+    <string name="hero_wifi">Wi-Fi</string>
+    <string name="hero_mobile">Mobile data</string>
+    <string name="hero_ping">ping %1$s</string>
+    <string name="mode_title">What are you doing?</string>
+    <string name="mode_auto">Automatic</string>
+    <string name="mode_auto_desc">Kitsunping picks for you</string>
+    <string name="mode_stable">Stable</string>
+    <string name="mode_stable_desc">Calls and video calls</string>
+    <string name="mode_speed">Speed</string>
+    <string name="mode_speed_desc">Downloads and video</string>
+    <string name="mode_gaming">Gaming</string>
+    <string name="mode_gaming_desc">Lower ping, slower downloads</string>
+    <string name="mode_now">Now: %1$s</string>
+    <string name="shortcut_speed">Test de red</string>
+    <string name="details_show">Technical details</string>
+    <string name="details_hide">Hide technical details</string>
+    <string name="advanced_tests">Advanced tests</string>
 </resources>

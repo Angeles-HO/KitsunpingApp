@@ -182,83 +182,22 @@ fun HomeActiveTransportPanel(transport: String) {
 }
 
 @Composable
-fun HomeQuickActionsPanel(
-    onRequestCalibrate: () -> Unit,
-    onRequestProfile: (String) -> Unit
-) {
+fun HomeQuickActionsPanel(onRequestProfile: (String) -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            CardHeaderWithInfo(
-                title = stringResource(R.string.quick_actions),
-                infoText = stringResource(R.string.quick_actions_info)
-            )
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f))
-            ) {
-                Column(
-                    modifier = Modifier.padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(stringResource(R.string.maintenance), style = MaterialTheme.typography.labelMedium)
-                    Button(onClick = onRequestCalibrate, modifier = Modifier.fillMaxWidth()) {
-                        Text(text = stringResource(R.string.calibrate_now))
-                    }
-                    Text(
-                        text = stringResource(R.string.measure_dns_notice),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-            }
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f))
-            ) {
-                Column(
-                    modifier = Modifier.padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(stringResource(R.string.profiles), style = MaterialTheme.typography.labelMedium)
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(
-                            onClick = { onRequestProfile("stable") },
-                            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                        ) {
-                            Text(text = stringResource(R.string.boot_stable))
-                        }
-                        OutlinedButton(
-                            onClick = { onRequestProfile("speed") },
-                            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                        ) {
-                            Text(text = stringResource(R.string.boot_speed))
-                        }
-                    }
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(
-                            onClick = { onRequestProfile("gaming") },
-                            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                        ) {
-                            Text(text = stringResource(R.string.boot_gaming))
-                        }
-                        OutlinedButton(
-                            onClick = { onRequestProfile("benchmark_gaming") },
-                            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                        ) {
-                            Text(text = "Bench Ping")
-                        }
-                    }
-                    OutlinedButton(
-                        onClick = { onRequestProfile("benchmark_speed") },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                    ) {
-                        Text(text = "Bench Speed")
-                    }
-                }
+            Text(stringResource(R.string.advanced_tests), style = MaterialTheme.typography.titleMedium)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = { onRequestProfile("benchmark_gaming") },
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                ) { Text("Bench Ping") }
+                OutlinedButton(
+                    onClick = { onRequestProfile("benchmark_speed") },
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                ) { Text("Bench Speed") }
             }
             Text(
                 text = stringResource(R.string.benchmark_info),

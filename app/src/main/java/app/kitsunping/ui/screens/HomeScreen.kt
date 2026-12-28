@@ -45,6 +45,10 @@ import app.kitsunping.ui.components.CardHeaderWithInfo
 import app.kitsunping.ui.screens.panels.HomeActiveTransportPanel
 import app.kitsunping.ui.screens.panels.HomeConflictPanel
 import app.kitsunping.ui.screens.panels.HomeDaemonStatusPanel
+import app.kitsunping.ui.screens.panels.HomeDetailsSection
+import app.kitsunping.ui.screens.panels.HomeModeSelector
+import app.kitsunping.ui.screens.panels.HomeShortcuts
+import app.kitsunping.ui.screens.panels.HomeStatusHero
 import app.kitsunping.ui.screens.panels.HomeQualityProfilePanel
 import app.kitsunping.ui.screens.panels.HomeQuickActionsPanel
 import app.kitsunping.ui.utils.formatEpoch
@@ -60,7 +64,8 @@ fun HomeScreen(
     onRequestStart: () -> Unit = {},
     onRequestRestart: () -> Unit = {},
     onRequestCalibrate: () -> Unit = {},
-    onRequestProfile: (String) -> Unit = {}
+    onRequestProfile: (String) -> Unit = {},
+    onRequestOpenSpeedTest: () -> Unit = {}
 ) {
     val daemon = snapshot.daemonState
     val policy = snapshot.policyEvent
@@ -103,6 +108,28 @@ fun HomeScreen(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        HomeStatusHero(
+            stopped = daemonRuntime.state == "STOPPED",
+            score = if (transport == "wifi") wifiScoreUi else compositeScoreUi,
+            transport = transport,
+            latency = latencyUi.label.takeIf { transport == "wifi" && it != "-" },
+            onRequestStart = onRequestStart
+        )
+        if (conflictStatus.highestRisk.lowercase() in setOf("high", "medium")) {
+            HomeConflictPanel(conflictStatus = conflictStatus)
+        }
+        HomeModeSelector(
+            currentProfile = profileCurrent,
+            manual = snapshot.policyRequestPriority == "manual",
+            reducedMotionEnabled = reducedMotionEnabled,
+            onSelect = onRequestProfile
+        )
+        HomeShortcuts(
+            onSpeedTest = onRequestOpenSpeedTest,
+            onMeasureDns = onRequestCalibrate
+        )
+
+        HomeDetailsSection(reducedMotionEnabled = reducedMotionEnabled) {
         HomeDaemonStatusPanel(
             highlightPulse = highlightPulse,
             reducedMotionEnabled = reducedMotionEnabled,
@@ -133,7 +160,9 @@ fun HomeScreen(
             }
         )
 
-        HomeConflictPanel(conflictStatus = conflictStatus)
+        if (conflictStatus.highestRisk.lowercase() !in setOf("high", "medium")) {
+            HomeConflictPanel(conflictStatus = conflictStatus)
+        }
 
         AnimatedVisibility(
             visible = transport == "wifi",
@@ -215,10 +244,8 @@ fun HomeScreen(
             HomeActiveTransportPanel(transport = transport)
         }
 
-        HomeQuickActionsPanel(
-            onRequestCalibrate = onRequestCalibrate,
-            onRequestProfile = onRequestProfile
-        )
+        HomeQuickActionsPanel(onRequestProfile = onRequestProfile)
+        }
     }
 }
 

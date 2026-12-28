@@ -17,6 +17,7 @@ class ModuleRepository(context: Context) {
                 PATH_POLICY_CURRENT,
                 PATH_POLICY_TARGET,
                 PATH_POLICY_REQUEST,
+                PATH_POLICY_REQUEST_PRIORITY,
                 PATH_TARGET_STATE_HISTORY,
                 PATH_CONFLICTS_STATE,
                 PATH_CONFLICTS_REPORT,
@@ -70,7 +71,8 @@ class ModuleRepository(context: Context) {
             conflictStatus = conflictStatus,
             targetState = targetState,
             targetStateReason = targetStateReason,
-            targetStateHistory = targetStateHistory
+            targetStateHistory = targetStateHistory,
+            policyRequestPriority = reads[PATH_POLICY_REQUEST_PRIORITY]?.trim().orEmpty()
         )
     }
 
@@ -251,6 +253,7 @@ class ModuleRepository(context: Context) {
         const val PATH_POLICY_CURRENT = "$PATH_CACHE/policy.current"
         const val PATH_POLICY_TARGET = "$PATH_CACHE/policy.target"
         const val PATH_POLICY_REQUEST = "$PATH_CACHE/policy.request"
+        const val PATH_POLICY_REQUEST_PRIORITY = "$PATH_CACHE/policy.request.priority"
         const val PATH_TARGET_STATE_HISTORY = "$PATH_CACHE/target.state.history"
         const val PATH_CONFLICTS_STATE = "$PATH_CACHE/conflicts.state"
         const val PATH_CONFLICTS_REPORT = "$PATH_LOGS/conflicts_report.log"
