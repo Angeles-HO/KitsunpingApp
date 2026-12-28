@@ -388,7 +388,7 @@
     <string name="mode_gaming">Gaming</string>
     <string name="mode_gaming_desc">Lower ping, slower downloads</string>
     <string name="mode_now">Now: %1$s</string>
-    <string name="shortcut_speed">Test de red</string>
+    <string name="shortcut_speed">Speed test</string>
     <string name="details_show">Technical details</string>
     <string name="details_hide">Hide technical details</string>
     <string name="advanced_tests">Advanced tests</string>

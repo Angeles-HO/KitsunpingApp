@@ -6,7 +6,7 @@ App de Android para [Kitsunping](https://github.com/Angeles-HO/kitsunping), un m
 
 | Inicio | Apps | Router | Ajustes |
 |---|---|---|---|
-| ![Inicio](docs/screenshots/home.png) | ![Apps](docs/screenshots/apps.png) | ![Router](docs/screenshots/router.png) | ![Ajustes](docs/screenshots/settings.png) |
+| ![Inicio](docs/screenshots/es/home.png) | ![Apps](docs/screenshots/es/apps.png) | ![Router](docs/screenshots/es/router.png) | ![Ajustes](docs/screenshots/es/settings.png) |
 
 ## Qué puedes hacer
 

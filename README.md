@@ -6,7 +6,7 @@ Android app for [Kitsunping](https://github.com/Angeles-HO/kitsunping), a root m
 
 | Home | Apps | Router | Settings |
 |---|---|---|---|
-| ![Home](docs/screenshots/home.png) | ![Apps](docs/screenshots/apps.png) | ![Router](docs/screenshots/router.png) | ![Settings](docs/screenshots/settings.png) |
+| ![Home](docs/screenshots/en/home.png) | ![Apps](docs/screenshots/en/apps.png) | ![Router](docs/screenshots/en/router.png) | ![Settings](docs/screenshots/en/settings.png) |
 
 ## What you can do
 
