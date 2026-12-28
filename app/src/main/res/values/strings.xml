@@ -344,6 +344,9 @@
     <string name="daemon_start_result">Daemon: %1$s | PID: %2$s | Script: %3$s</string>
     <string name="dns_default_title">Default DNS</string>
     <string name="dns_default_info">Encrypted DNS used by every app without its own choice. Changing it affects the whole phone.</string>
+    <string name="dns_recommended">Recommended: %1$s (%2$d ms), measured when calibrating.</string>
+    <string name="dns_recommended_none">No recommendation yet. Run Calibrate to measure.</string>
+    <string name="dns_use_recommended">Use recommended DNS</string>
     <string name="dns_save_default">Save default DNS</string>
     <string name="dns_custom_host">DNS-over-TLS hostname</string>
     <string name="dns_custom_warning">⚠ Not validated by Kitsunping. If it does not answer, the module goes back to the previous DNS.</string>

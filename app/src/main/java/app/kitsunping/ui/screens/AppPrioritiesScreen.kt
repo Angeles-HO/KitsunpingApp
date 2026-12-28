@@ -110,6 +110,7 @@ fun AppPrioritiesScreen(
     reducedMotionEnabled: Boolean,
     applyInProgress: Boolean,
     defaultDns: String,
+    dnsRecommendation: DnsChoice.Recommendation?,
     onRequestSaveDefaultDns: (String) -> Unit,
     onRequestSaveAppPolicy: (String, String, String, Boolean, String) -> Unit,
     onRequestDeleteAppPolicy: (String) -> Unit,
@@ -126,7 +127,7 @@ fun AppPrioritiesScreen(
     var selectedDns by rememberSaveable { mutableStateOf("default") }
     var selectedDnsHost by rememberSaveable { mutableStateOf("") }
     var globalDns by rememberSaveable(defaultDns) {
-        mutableStateOf(DnsChoice.optionOf(defaultDns.ifBlank { "auto" }))
+        mutableStateOf(DnsChoice.optionOf(defaultDns.ifBlank { "system" }))
     }
     var globalDnsHost by rememberSaveable(defaultDns) {
         mutableStateOf(defaultDns.removePrefix(DnsChoice.CUSTOM_PREFIX).takeIf { defaultDns.startsWith(DnsChoice.CUSTOM_PREFIX) }.orEmpty())
@@ -303,6 +304,24 @@ fun AppPrioritiesScreen(
                         title = stringResource(R.string.dns_default_title),
                         infoText = stringResource(R.string.dns_default_info)
                     )
+                    Text(
+                        text = dnsRecommendation?.let {
+                            stringResource(
+                                R.string.dns_recommended,
+                                it.choice.replaceFirstChar(Char::uppercase),
+                                it.millis
+                            )
+                        } ?: stringResource(R.string.dns_recommended_none),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    if (dnsRecommendation != null && dnsRecommendation.choice != defaultDns) {
+                        OutlinedButton(
+                            onClick = { onRequestSaveDefaultDns(dnsRecommendation.choice) },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(stringResource(R.string.dns_use_recommended))
+                        }
+                    }
                     DnsSelector(
                         option = globalDns,
                         options = DnsChoice.globalOptions,

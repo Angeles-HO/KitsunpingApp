@@ -343,6 +343,9 @@
     <string name="daemon_start_result">Daemon: %1$s | PID: %2$s | Script: %3$s</string>
     <string name="dns_default_title">DNS predeterminado</string>
     <string name="dns_default_info">DNS cifrado para las apps sin elección propia. Cambiarlo afecta a todo el teléfono.</string>
+    <string name="dns_recommended">Recomendado: %1$s (%2$d ms), medido al calibrar.</string>
+    <string name="dns_recommended_none">Todavía sin recomendación. Usa Calibrar para medir.</string>
+    <string name="dns_use_recommended">Usar el DNS recomendado</string>
     <string name="dns_save_default">Guardar DNS predeterminado</string>
     <string name="dns_custom_host">Nombre del servidor DNS sobre TLS</string>
     <string name="dns_custom_warning">⚠ No validado por Kitsunping. Si no responde, el módulo vuelve al DNS anterior.</string>

@@ -1,5 +1,7 @@
 package app.kitsunping.ui.screens
 
+import app.kitsunping.DnsChoice
+
 import android.R as AndroidR
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -165,6 +167,7 @@ fun KitsunpingApp(
     onRequestModuleIntegrityCheck: () -> Unit = {},
     onRequestRunSpeedTest: (SpeedTestRunConfig) -> Unit = {},
     defaultDns: String = "",
+    dnsRecommendation: DnsChoice.Recommendation? = null,
     onRequestSaveDefaultDns: (String) -> Unit = {},
     onRequestSaveAppPolicy: (String, String, String, Boolean, String) -> Unit = { _, _, _, _, _ -> },
     onRequestDeleteAppPolicy: (String) -> Unit = {},
@@ -388,6 +391,7 @@ fun KitsunpingApp(
                     reducedMotionEnabled = reducedMotionEnabled,
                     applyInProgress = policyApplyInProgress,
                     defaultDns = defaultDns,
+                    dnsRecommendation = dnsRecommendation,
                     onRequestSaveDefaultDns = onRequestSaveDefaultDns,
                     onRequestSaveAppPolicy = onRequestSaveAppPolicy,
                     onRequestDeleteAppPolicy = onRequestDeleteAppPolicy,

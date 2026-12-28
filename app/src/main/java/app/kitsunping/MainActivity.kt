@@ -66,6 +66,7 @@ class MainActivity : AppCompatActivity() {
     private var routerSignatureUi by mutableStateOf(RouterSignatureUi())
     private var installedApps by mutableStateOf<List<InstalledAppEntry>>(emptyList())
     private var defaultDns by mutableStateOf("")
+    private var dnsRecommendation by mutableStateOf<DnsChoice.Recommendation?>(null)
     private var appPolicies by mutableStateOf<Map<String, TargetPolicyRule>>(emptyMap())
     private var runtimePolicies by mutableStateOf<Map<String, TargetPolicyRule>>(emptyMap())
     private var policySyncSummary by mutableStateOf<List<String>>(emptyList())
@@ -260,6 +261,7 @@ class MainActivity : AppCompatActivity() {
                                 "resetprop persist.kitsunping.user_event user_requested_calibrate || setprop persist.kitsunping.user_event user_requested_calibrate"
                             )
                         )
+                        refreshDnsRecommendationLater()
                     },
                     onRequestStart = {
                         startDaemon()
@@ -381,6 +383,7 @@ class MainActivity : AppCompatActivity() {
                     onRequestModuleIntegrityCheck = { runModuleIntegrityCheck() },
                     onRequestRunSpeedTest = { config: SpeedTestRunConfig -> speedTestRunner.start(config) },
                     defaultDns = defaultDns,
+                    dnsRecommendation = dnsRecommendation,
                     onRequestSaveDefaultDns = { choice ->
                         saveDefaultDns(choice)
                     },
@@ -1229,7 +1232,9 @@ class MainActivity : AppCompatActivity() {
         val runtimeTargetRaw = moduleFileGateway.read(MODULE_TARGET_PROP_PATH)
         val runtimeModel = targetPolicyModelStore.importFromTargetProp(runtimeTargetRaw)
         val dnsMode = rootCommandExecutor.runCapture("getprop persist.kitsunping.dns_mode").toString()
+        val recommendation = readDnsRecommendation()
         runOnUiThread {
+            dnsRecommendation = recommendation
             defaultDns = DnsChoice.normalize(dnsMode)
             installedApps = apps
             appPolicies = storedPolicies
@@ -1237,8 +1242,22 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun readDnsRecommendation(): DnsChoice.Recommendation? =
+        DnsChoice.parseRecommendation(moduleFileGateway.read(MODULE_DNS_RECOMMENDED_PATH))
+
+    /** The module measures in the background after Calibrate; look again while it does. */
+    private fun refreshDnsRecommendationLater() {
+        Thread {
+            repeat(8) {
+                Thread.sleep(8_000)
+                val recommendation = readDnsRecommendation()
+                runOnUiThread { dnsRecommendation = recommendation }
+            }
+        }.start()
+    }
+
     private fun saveDefaultDns(choice: String) {
-        val value = DnsChoice.normalize(choice).ifBlank { "auto" }
+        val value = DnsChoice.normalize(choice).ifBlank { "system" }
         defaultDns = value
         Thread {
             // Choosing here turns the feature back on if a manual change had disabled it.
@@ -2044,6 +2063,7 @@ class MainActivity : AppCompatActivity() {
         private const val MODULE_CACHE_DIR = "$MODULE_ROOT/cache"
         private const val MODULE_TARGET_PROP_PATH = "$MODULE_ROOT/target.prop"
         private const val MODULE_AUTO_DNS_PATH = "$MODULE_ROOT/network/dns/auto_dns.sh"
+        private const val MODULE_DNS_RECOMMENDED_PATH = "$MODULE_ROOT/cache/dns.recommended"
         private const val MODULE_TARGET_MODEL_JSON_PATH = "$MODULE_CACHE_DIR/target.model.json"
         private const val MODULE_POLICY_VERSION_PATH = "$MODULE_CACHE_DIR/policy.version"
         private const val ROUTER_PAIRING_CACHE_PATH = "$MODULE_CACHE_DIR/router.pairing.json"
