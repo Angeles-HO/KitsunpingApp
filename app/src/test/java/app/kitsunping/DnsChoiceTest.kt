@@ -7,8 +7,8 @@ class DnsChoiceTest {
     @Test
     fun readsTheRecommendationFromCalibration() {
         assertEquals(
-            DnsChoice.Recommendation("quad9", 24),
-            DnsChoice.parseRecommendation("choice=quad9\nms=24\nts=1\n")
+            DnsChoice.Recommendation("quad9", 24, 1, "mobile"),
+            DnsChoice.parseRecommendation("choice=quad9\nms=24\nts=1\nnet=mobile\n")
         )
         assertEquals(null, DnsChoice.parseRecommendation(""))
         assertEquals(null, DnsChoice.parseRecommendation("choice=bad;rm\nms=24"))

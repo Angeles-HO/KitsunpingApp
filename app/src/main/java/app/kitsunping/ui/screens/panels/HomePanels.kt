@@ -208,6 +208,10 @@ fun HomeQuickActionsPanel(
                     Button(onClick = onRequestCalibrate, modifier = Modifier.fillMaxWidth()) {
                         Text(text = stringResource(R.string.calibrate_now))
                     }
+                    Text(
+                        text = stringResource(R.string.measure_dns_notice),
+                        style = MaterialTheme.typography.bodySmall
+                    )
                 }
             }
             Card(

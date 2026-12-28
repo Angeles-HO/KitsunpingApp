@@ -1,5 +1,9 @@
 package app.kitsunping.ui.screens
 
+import android.text.format.DateUtils
+import android.net.NetworkCapabilities
+import android.net.ConnectivityManager
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas as AndroidCanvas
 import android.graphics.drawable.BitmapDrawable
@@ -304,24 +308,7 @@ fun AppPrioritiesScreen(
                         title = stringResource(R.string.dns_default_title),
                         infoText = stringResource(R.string.dns_default_info)
                     )
-                    Text(
-                        text = dnsRecommendation?.let {
-                            stringResource(
-                                R.string.dns_recommended,
-                                it.choice.replaceFirstChar(Char::uppercase),
-                                it.millis
-                            )
-                        } ?: stringResource(R.string.dns_recommended_none),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    if (dnsRecommendation != null && dnsRecommendation.choice != defaultDns) {
-                        OutlinedButton(
-                            onClick = { onRequestSaveDefaultDns(dnsRecommendation.choice) },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(stringResource(R.string.dns_use_recommended))
-                        }
-                    }
+                    DnsRecommendationBlock(dnsRecommendation, defaultDns, onRequestSaveDefaultDns)
                     DnsSelector(
                         option = globalDns,
                         options = DnsChoice.globalOptions,
@@ -1326,4 +1313,75 @@ private fun convertDrawableToBitmap(drawable: Drawable, width: Int, height: Int)
     drawable.setBounds(0, 0, canvas.width, canvas.height)
     drawable.draw(canvas)
     return bitmap
+}
+
+/** The calibration's suggestion, offered only on the kind of network it was measured on. */
+@Composable
+private fun DnsRecommendationBlock(
+    recommendation: DnsChoice.Recommendation?,
+    currentDns: String,
+    onUse: (String) -> Unit
+) {
+    if (recommendation == null) {
+        Text(stringResource(R.string.dns_recommended_none), style = MaterialTheme.typography.bodySmall)
+        return
+    }
+    val context = LocalContext.current
+    val age = DateUtils.getRelativeTimeSpanString(
+        recommendation.measuredAtSec * 1000,
+        System.currentTimeMillis(),
+        DateUtils.MINUTE_IN_MILLIS
+    )
+    Text(
+        stringResource(
+            R.string.dns_recommended,
+            recommendation.choice.replaceFirstChar(Char::uppercase),
+            recommendation.millis,
+            stringResource(networkLabel(recommendation.network)),
+            age
+        ),
+        style = MaterialTheme.typography.bodySmall
+    )
+    var mismatch by remember(recommendation) {
+        mutableStateOf(recommendation.network != currentNetworkKind(context))
+    }
+    if (mismatch) {
+        Text(
+            stringResource(R.string.dns_recommended_other_network),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error
+        )
+    } else if (recommendation.choice != currentDns) {
+        OutlinedButton(
+            onClick = {
+                // The network may have changed while the screen was open.
+                if (recommendation.network == currentNetworkKind(context)) {
+                    onUse(recommendation.choice)
+                } else {
+                    mismatch = true
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.dns_use_recommended))
+        }
+    }
+}
+
+private fun networkLabel(kind: String): Int = when (kind) {
+    "wifi" -> R.string.dns_network_wifi
+    "mobile" -> R.string.dns_network_mobile
+    else -> R.string.dns_network_other
+}
+
+/** Same names the module writes: wifi, mobile or other (VPN and the rest). */
+private fun currentNetworkKind(context: Context): String {
+    val manager = context.getSystemService(ConnectivityManager::class.java) ?: return "other"
+    val capabilities = manager.getNetworkCapabilities(manager.activeNetwork) ?: return "other"
+    return when {
+        capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> "other"
+        capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
+        capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "mobile"
+        else -> "other"
+    }
 }

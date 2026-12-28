@@ -28,7 +28,12 @@ object DnsChoice {
     }
 
     /** Server suggested by the last calibration, or null when there is none. */
-    data class Recommendation(val choice: String, val millis: Int)
+    data class Recommendation(
+        val choice: String,
+        val millis: Int,
+        val measuredAtSec: Long = 0,
+        val network: String = ""
+    )
 
     fun parseRecommendation(raw: String): Recommendation? {
         val values = raw.lineSequence()
@@ -36,7 +41,9 @@ object DnsChoice {
             .associate { it[0] to it[1] }
         val choice = normalize(values["choice"])
         val millis = values["ms"]?.toIntOrNull()
-        return if (choice.isBlank() || millis == null) null else Recommendation(choice, millis)
+        if (choice.isBlank() || millis == null) return null
+        val measuredAt = values["ts"]?.toLongOrNull() ?: 0
+        return Recommendation(choice, millis, measuredAt, values["net"].orEmpty())
     }
 
     fun optionOf(value: String): String = when {
