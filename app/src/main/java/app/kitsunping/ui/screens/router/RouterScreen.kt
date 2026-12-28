@@ -1,5 +1,6 @@
 package app.kitsunping.ui.screens.router
 
+import app.kitsunping.ui.components.KitsuneScreen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -73,44 +74,46 @@ fun RouterScreen(
     var ipInput by rememberSaveable { mutableStateOf("") }
     var codeInput by rememberSaveable(scannedPairPayload) { mutableStateOf(scannedPairPayload) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(contentPadding)
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        RouterStatusPanel(
-            paired = paired,
-            hideIp = hideIp,
-            routerIp = routerIp,
-            routerId = routerId,
-            hasToken = hasToken,
-            policyEventName = policyEventName,
-            onToggleHideIp = onToggleHideIp
-        )
-
-        RouterPairingPanel(
-            ipInput = ipInput,
-            onIpInputChange = { ipInput = it },
-            showIpInput = showIpInput,
-            onToggleShowIpInput = { showIpInput = !showIpInput },
-            suggestedRouterIp = suggestedRouterIp,
-            onAutoDetect = {
-                if (suggestedRouterIp.isNotBlank()) {
-                    ipInput = suggestedRouterIp
-                    showIpInput = false
+    KitsuneScreen(contentPadding) {
+        if (paired) {
+            RouterStatusPanel(
+                hideIp = hideIp,
+                routerIp = routerIp,
+                routerId = routerId,
+                hasToken = hasToken,
+                policyEventName = policyEventName,
+                onToggleHideIp = onToggleHideIp,
+                onRequestUnpairRouter = onRequestUnpairRouter
+            )
+            RouterChannelAnalysisPanel(
+                onRequestChannelScan = {
+                    showChannelDialog = true
+                    onRequestChannelScan()
                 }
-            },
-            codeInput = codeInput,
-            onCodeInputChange = { codeInput = it },
-            showCodeInput = showCodeInput,
-            onToggleShowCodeInput = { showCodeInput = !showCodeInput },
-            onRequestScanQr = onRequestScanQr,
-            onRequestUnpairRouter = onRequestUnpairRouter,
-            onRequestPairRouter = { onRequestPairRouter(ipInput.ifBlank { routerIp }, codeInput) }
-        )
+            )
+        } else {
+            RouterPairingPanel(
+                ipInput = ipInput,
+                onIpInputChange = { ipInput = it },
+                showIpInput = showIpInput,
+                onToggleShowIpInput = { showIpInput = !showIpInput },
+                suggestedRouterIp = suggestedRouterIp,
+                onAutoDetect = {
+                    if (suggestedRouterIp.isNotBlank()) {
+                        ipInput = suggestedRouterIp
+                        showIpInput = false
+                    }
+                },
+                codeInput = codeInput,
+                onCodeInputChange = { codeInput = it },
+                showCodeInput = showCodeInput,
+                onToggleShowCodeInput = { showCodeInput = !showCodeInput },
+                onRequestScanQr = onRequestScanQr,
+                onRequestPairRouter = {
+                    onRequestPairRouter(ipInput.ifBlank { routerIp.ifBlank { suggestedRouterIp } }, codeInput)
+                }
+            )
+        }
 
         RouterNetworkSignaturePanel(
             hideIp = hideIp,
@@ -119,14 +122,6 @@ fun RouterScreen(
             channel = channel,
             width = width,
             widthIsInferred = widthIsInferred
-        )
-
-        RouterChannelAnalysisPanel(
-            paired = paired,
-            onRequestChannelScan = {
-                showChannelDialog = true
-                onRequestChannelScan()
-            }
         )
     }
 

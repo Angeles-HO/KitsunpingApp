@@ -391,4 +391,17 @@
     <string name="details_show">Detalles técnicos</string>
     <string name="details_hide">Ocultar detalles técnicos</string>
     <string name="advanced_tests">Pruebas avanzadas</string>
+    <string name="apps_yours">Tus apps</string>
+    <string name="apps_add">Agregar app</string>
+    <string name="apps_empty">Elige una app y el modo que quieres mientras esté abierta.</string>
+    <string name="apps_rule_off">Pausada</string>
+    <string name="advanced">Avanzado</string>
+    <string name="advanced_options">Opciones avanzadas</string>
+    <string name="theme">Tema</string>
+    <string name="speed_options">Opciones de la prueba</string>
+    <string name="server_details">Datos del servidor</string>
+    <string name="router_scan_step">Escanea el código QR que muestra tu router.</string>
+    <string name="router_manual">Ingresar el código a mano</string>
+    <string name="router_optional">El router es opcional: el módulo funciona sin él.</string>
+    <string name="wifi_data">Datos de tu Wi-Fi</string>
 </resources>

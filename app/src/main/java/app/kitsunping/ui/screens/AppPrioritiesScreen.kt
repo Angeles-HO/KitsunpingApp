@@ -1,5 +1,17 @@
 package app.kitsunping.ui.screens
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.outlined.Add
+import app.kitsunping.ui.components.KitsuneChoice
+import app.kitsunping.ui.components.KitsuneNotice
+import app.kitsunping.ui.components.KitsuneActionRow
+import app.kitsunping.ui.components.KitsuneValueRow
+import app.kitsunping.ui.components.KitsuneDialog
+import app.kitsunping.ui.components.KitsuneScreen
+import app.kitsunping.ui.components.CardTone
+import app.kitsunping.ui.components.KitsuneCard
 import android.text.format.DateUtils
 import android.net.NetworkCapabilities
 import android.net.ConnectivityManager
@@ -71,7 +83,6 @@ import app.kitsunping.InstalledAppEntry
 import app.kitsunping.R
 import app.kitsunping.TargetPolicyRule
 import app.kitsunping.ui.animation.AppMotion
-import app.kitsunping.ui.components.CardHeaderWithInfo
 import java.util.Locale
 
 private data class AppRuleUiModel(
@@ -122,7 +133,6 @@ fun AppPrioritiesScreen(
 ) {
     var editorVisible by rememberSaveable { mutableStateOf(false) }
     var editorMode by rememberSaveable { mutableStateOf(EditorMode.ADD) }
-    var syncLogExpanded by rememberSaveable { mutableStateOf(false) }
     var search by rememberSaveable { mutableStateOf("") }
     var selectedPackage by rememberSaveable { mutableStateOf("") }
     var selectedProfile by rememberSaveable { mutableStateOf("stable") }
@@ -187,10 +197,6 @@ fun AppPrioritiesScreen(
     val parsedTransitionHistory = remember(targetStateHistory) {
         targetStateHistory.mapNotNull { parseTargetTransitionEntry(it) }
     }
-    val cardEntries = appCards.map { it }
-    val cardRows = remember(cardEntries) {
-        cardEntries.chunked(2)
-    }
     val stickyVisible = applyInProgress || pendingChanges > 0
 
     fun openAddEditor() {
@@ -218,631 +224,286 @@ fun AppPrioritiesScreen(
         editorVisible = true
     }
 
+    val pendingLabel = stringResource(R.string.pending)
+    val pausedLabel = stringResource(R.string.apps_rule_off)
+    val context = LocalContext.current
+
     Box(
         modifier = Modifier
             .padding(contentPadding)
             .fillMaxSize()
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp)
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = if (stickyVisible) 84.dp else 0.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+        KitsuneScreen(
+            contentPadding = PaddingValues(0.dp),
+            modifier = Modifier.padding(bottom = if (stickyVisible) 108.dp else 0.dp)
         ) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+            KitsuneCard(
+                title = stringResource(R.string.apps_yours),
+                info = stringResource(R.string.profiles_per_app_info),
+                spacing = 8.dp
             ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    CardHeaderWithInfo(
-                        title = stringResource(R.string.profiles_per_app),
-                        infoText = stringResource(R.string.profiles_per_app_info)
-                    )
-                    Text(
-                        text = stringResource(if (applyInProgress) R.string.runtime_syncing_status else R.string.runtime_synced_status),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    Text(
-                        text = stringResource(if (routerPaired) R.string.router_connected else R.string.router_not_connected),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (routerPaired) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.error
-                        }
-                    )
-                    Text(
-                        text = stringResource(R.string.saved_rules, appPolicies.size),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(8.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.primary)
-                            )
-                            Text(stringResource(R.string.runtime_match), style = MaterialTheme.typography.labelSmall)
-                        }
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(8.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.tertiary)
-                            )
-                            Text(stringResource(R.string.pending), style = MaterialTheme.typography.labelSmall)
-                        }
-
-                    }
+                if (appCards.isEmpty()) {
+                    Text(stringResource(R.string.apps_empty), style = MaterialTheme.typography.bodyMedium)
                 }
-            }
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    CardHeaderWithInfo(
-                        title = stringResource(R.string.dns_default_title),
-                        infoText = stringResource(R.string.dns_default_info)
+                appCards.forEach { card ->
+                    val rule = TargetPolicyRule(
+                        profile = card.profile,
+                        priority = card.priority,
+                        enabled = card.enabled,
+                        dns = card.dns
                     )
-                    DnsRecommendationBlock(dnsRecommendation, defaultDns, onRequestSaveDefaultDns)
-                    DnsSelector(
-                        option = globalDns,
-                        options = DnsChoice.globalOptions,
-                        host = globalDnsHost,
-                        onOptionChange = { globalDns = it },
-                        onHostChange = { globalDnsHost = it }
-                    )
-                    Button(
-                        onClick = { onRequestSaveDefaultDns(dnsValue(globalDns, globalDnsHost)) },
-                        enabled = dnsInputValid(globalDns, globalDnsHost),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(stringResource(R.string.dns_save_default))
+                    val summary = listOfNotNull(
+                        profileDisplayName(card.profile),
+                        pausedLabel.takeIf { !card.enabled },
+                        pendingLabel.takeIf { card.routerConnected && card.state == RuleStatus.PENDING_SYNC }
+                    ).joinToString(" · ")
+                    val icon = remember(card.packageName, card.iconBitmap) {
+                        resolveRuleIconBitmap(context, card.packageName, card.iconBitmap)
                     }
-                }
-            }
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    CardHeaderWithInfo(
-                        title = stringResource(R.string.target_transition),
-                        infoText = stringResource(R.string.target_transition_info)
-                    )
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.Top
-                    ) {
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.last_transitions),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-
-                            if (parsedTransitionHistory.isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.no_transitions),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            } else {
-                                parsedTransitionHistory.take(4).forEachIndexed { index, entry ->
-                                    val isCurrent = index == 0
-                                    val accentColor = if (isCurrent) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.outline
-                                    }
-
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(8.dp)
-                                                .clip(CircleShape)
-                                                .background(accentColor)
-                                        )
-                                        Text(
-                                            text = "${targetTransitionDisplayLabel(entry.fromState)} -> ${targetTransitionDisplayLabel(entry.toState)}",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = if (isCurrent) {
-                                                MaterialTheme.colorScheme.primary
-                                            } else {
-                                                MaterialTheme.colorScheme.onSurfaceVariant
-                                            },
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
+                    KitsuneActionRow(
+                        label = card.appLabel,
+                        description = summary,
+                        leading = { AppIcon(icon, card.appLabel) },
+                        onClick = { openEditEditor(card.packageName, rule) },
+                        trailing = {
+                            Switch(
+                                checked = card.enabled,
+                                onCheckedChange = { enabled ->
+                                    onRequestSaveAppPolicy(card.packageName, card.profile, card.priority, enabled, card.dns)
                                 }
-                            }
+                            )
                         }
-
-                        Card(
-                            modifier = Modifier.weight(1f),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f)
-                            ),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(10.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Text(
-                                    text = "terminal",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontFamily = FontFamily.Monospace
-                                )
-                                Text(
-                                    text = "> target.state=${normalizedTargetState}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    fontFamily = FontFamily.Monospace,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = "> policy.request=${terminalPolicyRequest}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    fontFamily = FontFamily.Monospace,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = "> sync=${terminalSyncStatus}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    fontFamily = FontFamily.Monospace,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = "> transitions=${parsedTransitionHistory.size}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    fontFamily = FontFamily.Monospace,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = "> reason=${normalizedTargetReason}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    fontFamily = FontFamily.Monospace,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    CardHeaderWithInfo(
-                        title = stringResource(R.string.rule_cards),
-                        infoText = stringResource(R.string.rule_cards_info)
                     )
-                    if (appCards.isEmpty()) {
-                        Text(stringResource(R.string.no_rules), style = MaterialTheme.typography.bodySmall)
-                    }
-
-                    cardRows.forEach { rowCards ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            rowCards.forEach { cardEntry ->
-                                AppRuleCard(
-                                    rule = cardEntry,
-                                    onEdit = {
-                                        openEditEditor(
-                                            cardEntry.packageName,
-                                            TargetPolicyRule(
-                                                profile = cardEntry.profile,
-                                                priority = cardEntry.priority,
-                                                enabled = cardEntry.enabled,
-                                                dns = cardEntry.dns
-                                            )
-                                        )
-                                    },
-                                    onDelete = {
-                                        onRequestDeleteAppPolicy(cardEntry.packageName)
-                                    },
-                                    onToggleEnabled = { nowEnabled ->
-                                        onRequestSaveAppPolicy(
-                                            cardEntry.packageName,
-                                            cardEntry.profile,
-                                            cardEntry.priority,
-                                            nowEnabled,
-                                            cardEntry.dns
-                                        )
-                                    },
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                            if (rowCards.size == 1) {
-                                Spacer(modifier = Modifier.weight(1f))
-                            }
-                        }
-                    }
+                }
+                Button(
+                    onClick = { openAddEditor() },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                ) {
+                    Icon(Icons.Outlined.Add, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(stringResource(R.string.apps_add))
                 }
             }
 
-            if (syncSummary.isNotEmpty()) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            KitsuneCard(
+                title = stringResource(R.string.dns_default_title),
+                subtitle = dnsLabel(DnsChoice.optionOf(defaultDns.ifBlank { "system" })),
+                info = stringResource(R.string.dns_default_info),
+                collapsible = true,
+                spacing = 10.dp
+            ) {
+                DnsRecommendationBlock(dnsRecommendation, defaultDns, onRequestSaveDefaultDns)
+                DnsSelector(
+                    option = globalDns,
+                    options = DnsChoice.globalOptions,
+                    host = globalDnsHost,
+                    onOptionChange = { globalDns = it },
+                    onHostChange = { globalDnsHost = it }
+                )
+                Button(
+                    onClick = { onRequestSaveDefaultDns(dnsValue(globalDns, globalDnsHost)) },
+                    enabled = dnsInputValid(globalDns, globalDnsHost),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .padding(16.dp)
-                            .animateContentSize(AppMotion.contentSizeSpec(reducedMotionEnabled)),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        CardHeaderWithInfo(
-                            title = stringResource(R.string.last_sync),
-                            infoText = stringResource(R.string.last_sync_info)
-                        )
-                        Button(
-                            onClick = { syncLogExpanded = !syncLogExpanded },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(stringResource(if (syncLogExpanded) R.string.hide_details else R.string.view_details))
-                        }
-                        if (syncLogExpanded) {
-                            syncSummary.forEach { line ->
-                                Text(line, style = MaterialTheme.typography.bodySmall)
-                            }
-                        }
-                    }
+                    Text(stringResource(R.string.dns_save_default))
+                }
+            }
+
+            KitsuneCard(
+                title = stringResource(R.string.details_show),
+                collapsible = true,
+                spacing = 8.dp
+            ) {
+                KitsuneValueRow(
+                    stringResource(R.string.target_transition),
+                    normalizedTargetState
+                )
+                KitsuneValueRow("policy.request", terminalPolicyRequest)
+                KitsuneValueRow("reason", normalizedTargetReason)
+                KitsuneValueRow("sync", terminalSyncStatus)
+                Text(
+                    stringResource(if (routerPaired) R.string.router_connected else R.string.router_not_connected),
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Text(stringResource(R.string.last_transitions), style = MaterialTheme.typography.titleSmall)
+                if (parsedTransitionHistory.isEmpty()) {
+                    Text(stringResource(R.string.no_transitions), style = MaterialTheme.typography.bodySmall)
+                }
+                parsedTransitionHistory.take(4).forEach { entry ->
+                    Text(
+                        "${targetTransitionDisplayLabel(entry.fromState)} → ${targetTransitionDisplayLabel(entry.toState)}",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                if (syncSummary.size > 1) {
+                    Text(stringResource(R.string.last_sync), style = MaterialTheme.typography.titleSmall)
+                    syncSummary.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
                 }
             }
         }
 
         if (editorVisible) {
-            AlertDialog(
-                onDismissRequest = { editorVisible = false },
-                // Keeps the buttons clear of the system bars; the content scrolls.
-                modifier = Modifier
-                    .fillMaxWidth(0.96f)
-                    .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.85f).dp),
-                properties = DialogProperties(usePlatformDefaultWidth = false),
-                title = {
-                    Text(stringResource(if (editorMode == EditorMode.ADD) R.string.add_profile else R.string.edit_profile))
-                },
-                text = {
-                    Column(
-                        modifier = Modifier.verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Text(
-                            text = stringResource(if (editorMode == EditorMode.ADD) R.string.add_profile_info else R.string.edit_profile_info),
-                            style = MaterialTheme.typography.bodySmall
-                        )
-
-                        if (editorMode == EditorMode.ADD) {
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f)
-                                ),
-                                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                                ) {
-                                    OutlinedTextField(
-                                        value = search,
-                                        onValueChange = { search = it },
-                                        label = { Text(stringResource(R.string.search_app)) },
-                                        leadingIcon = {
-                                            Icon(
-                                                Icons.Outlined.Search,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(18.dp)
-                                            )
-                                        },
-                                        singleLine = true,
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-
-                                    if (filteredApps.isEmpty()) {
-                                        Text(
-                                            text = stringResource(R.string.no_apps_found),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    } else {
-                                        Column(
-                                            modifier = Modifier.heightIn(max = 240.dp),
-                                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                                        ) {
-                                            filteredApps.take(6).forEach { entry ->
-                                                val pkg = entry.packageName.lowercase()
-                                                val isSelected = selectedPackage.equals(pkg, ignoreCase = true)
-                                                Card(
-                                                    modifier = Modifier
-                                                        .fillMaxWidth()
-                                                        .clickable {
-                                                            val current = appPolicies[pkg]
-                                                            selectedPackage = pkg
-                                                            selectedProfile = current?.profile ?: selectedProfile
-                                                            selectedPriority = current?.priority ?: selectedPriority
-                                                            selectedEnabled = current?.enabled ?: true
-                                                        },
-                                                    border = BorderStroke(
-                                                        1.dp,
-                                                        if (isSelected) {
-                                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
-                                                        } else {
-                                                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
-                                                        }
-                                                    ),
-                                                    colors = CardDefaults.cardColors(
-                                                        containerColor = if (isSelected) {
-                                                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
-                                                        } else {
-                                                            MaterialTheme.colorScheme.surface
-                                                        }
-                                                    ),
-                                                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-                                                ) {
-                                                    Row(
-                                                        modifier = Modifier
-                                                            .fillMaxWidth()
-                                                            .padding(horizontal = 10.dp, vertical = 8.dp),
-                                                        verticalAlignment = Alignment.CenterVertically,
-                                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                                    ) {
-                                                        Card(
-                                                            shape = CircleShape,
-                                                            colors = CardDefaults.cardColors(
-                                                                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                                                            ),
-                                                            border = BorderStroke(
-                                                                1.dp,
-                                                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
-                                                            )
-                                                        ) {
-                                                            if (entry.iconBitmap != null) {
-                                                                Image(
-                                                                    bitmap = entry.iconBitmap.asImageBitmap(),
-                                                                    contentDescription = null,
-                                                                    modifier = Modifier
-                                                                        .size(28.dp)
-                                                                        .clip(CircleShape),
-                                                                    contentScale = ContentScale.Crop
-                                                                )
-                                                            } else {
-                                                                Text(
-                                                                    text = entry.label.take(2).uppercase(),
-                                                                    style = MaterialTheme.typography.labelSmall,
-                                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
-                                                                )
-                                                            }
-                                                        }
-
-                                                        Column(modifier = Modifier.weight(1f)) {
-                                                            Text(
-                                                                text = entry.label,
-                                                                style = MaterialTheme.typography.bodyMedium,
-                                                                maxLines = 1,
-                                                                overflow = TextOverflow.Ellipsis
-                                                            )
-                                                            Text(
-                                                                text = entry.packageName,
-                                                                style = MaterialTheme.typography.labelSmall,
-                                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                maxLines = 1,
-                                                                overflow = TextOverflow.Ellipsis
-                                                            )
-                                                        }
-
-                                                        if (isSelected) {
-                                                            Icon(
-                                                                Icons.Outlined.CheckCircle,
-                                                                contentDescription = null,
-                                                                tint = MaterialTheme.colorScheme.primary,
-                                                                modifier = Modifier.size(18.dp)
-                                                            )
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
+            KitsuneDialog(
+                title = stringResource(if (editorMode == EditorMode.ADD) R.string.add_profile else R.string.edit_profile),
+                onDismiss = { editorVisible = false },
+                confirmText = stringResource(R.string.save),
+                confirmEnabled = selectedPackage.isNotBlank() && dnsInputValid(selectedDns, selectedDnsHost),
+                onConfirm = {
+                    onRequestSaveAppPolicy(
+                        selectedPackage,
+                        selectedProfile,
+                        selectedPriority,
+                        selectedEnabled,
+                        dnsValue(selectedDns, selectedDnsHost)
+                    )
+                    editorVisible = false
+                }
+            ) {
+                if (editorMode == EditorMode.ADD) {
+                    OutlinedTextField(
+                        value = search,
+                        onValueChange = { search = it },
+                        label = { Text(stringResource(R.string.search_app)) },
+                        leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (filteredApps.isEmpty()) {
+                        Text(stringResource(R.string.no_apps_found), style = MaterialTheme.typography.bodySmall)
+                    }
+                    // The chosen app stays on top so the mode buttons are not far below it.
+                    val chosen = appEntryByPackage[selectedPackage]
+                    val shown = if (chosen != null) listOf(chosen) else filteredApps.take(5)
+                    shown.forEach { entry ->
+                        val pkg = entry.packageName.lowercase()
+                        val selected = selectedPackage == pkg
+                        KitsuneActionRow(
+                            label = entry.label,
+                            leading = { AppIcon(entry.iconBitmap, entry.label) },
+                            onClick = {
+                                if (selected) {
+                                    selectedPackage = ""
+                                } else {
+                                    val current = appPolicies[pkg]
+                                    selectedPackage = pkg
+                                    selectedProfile = current?.profile ?: selectedProfile
+                                    selectedPriority = current?.priority ?: selectedPriority
+                                    selectedEnabled = current?.enabled ?: true
+                                }
+                            },
+                            trailing = {
+                                if (selected) {
+                                    Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 }
                             }
-
-                            if (selectedPackage.isNotBlank()) {
-                                Text(
-                                    text = stringResource(R.string.selected_package, selectedPackage),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        } else {
-                            OutlinedTextField(
-                                value = selectedPackage,
-                                onValueChange = {},
-                                readOnly = true,
-                                label = { Text(stringResource(R.string.package_label)) },
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-
-                        SelectBoxField(
-                            label = stringResource(R.string.profile_label),
-                            selectedValue = selectedProfile,
-                            options = listOf("stable", "speed", "gaming", "benchmark_gaming", "benchmark_speed"),
-                            optionDescriptions = mapOf(
-                                "stable" to stringResource(R.string.profile_stable_info),
-                                "speed" to stringResource(R.string.profile_speed_info),
-                                "gaming" to stringResource(R.string.profile_gaming_info),
-                                "benchmark_gaming" to stringResource(R.string.profile_benchmark_gaming_info),
-                                "benchmark_speed" to stringResource(R.string.profile_benchmark_speed_info)
-                            ),
-                            onSelect = { selectedProfile = it }
                         )
-
-                        SelectBoxField(
-                            label = stringResource(R.string.priority_label),
-                            selectedValue = selectedPriority,
-                            options = listOf("low", "medium", "high"),
-                            optionDescriptions = mapOf(
-                                "low" to stringResource(R.string.priority_low_info),
-                                "medium" to stringResource(R.string.priority_medium_info),
-                                "high" to stringResource(R.string.priority_high_info)
-                            ),
-                            onSelect = { selectedPriority = it }
-                        )
-
-                        DnsSelector(
-                            option = selectedDns,
-                            options = DnsChoice.appOptions,
-                            host = selectedDnsHost,
-                            onOptionChange = { selectedDns = it },
-                            onHostChange = { selectedDnsHost = it }
-                        )
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(stringResource(R.string.enabled), style = MaterialTheme.typography.bodyMedium)
-                            Switch(checked = selectedEnabled, onCheckedChange = { selectedEnabled = it })
-                        }
                     }
-                },
-                confirmButton = {
-                    Button(
+                } else {
+                    Text(
+                        appLabelByPackage[selectedPackage].orEmpty().ifBlank { selectedPackage },
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+
+                Text(stringResource(R.string.profile_label), style = MaterialTheme.typography.titleSmall)
+                KitsuneChoice(
+                    options = listOf("stable", "speed", "gaming"),
+                    selected = selectedProfile,
+                    label = { profileDisplayName(it) },
+                    onSelected = { selectedProfile = it }
+                )
+
+                KitsuneCard(
+                    title = stringResource(R.string.advanced_options),
+                    tone = CardTone.Subtle,
+                    collapsible = true,
+                    spacing = 10.dp
+                ) {
+                    SelectBoxField(
+                        label = stringResource(R.string.priority_label),
+                        selectedValue = selectedPriority,
+                        options = listOf("low", "medium", "high"),
+                        optionDescriptions = mapOf(
+                            "low" to stringResource(R.string.priority_low_info),
+                            "medium" to stringResource(R.string.priority_medium_info),
+                            "high" to stringResource(R.string.priority_high_info)
+                        ),
+                        onSelect = { selectedPriority = it }
+                    )
+                    DnsSelector(
+                        option = selectedDns,
+                        options = DnsChoice.appOptions,
+                        host = selectedDnsHost,
+                        onOptionChange = { selectedDns = it },
+                        onHostChange = { selectedDnsHost = it }
+                    )
+                    KitsuneChoice(
+                        options = listOf("benchmark_gaming", "benchmark_speed"),
+                        selected = selectedProfile,
+                        label = { profileDisplayName(it) },
+                        onSelected = { selectedProfile = it },
+                        perRow = 2
+                    )
+                }
+
+                if (editorMode == EditorMode.EDIT) {
+                    TextButton(
                         onClick = {
-                            onRequestSaveAppPolicy(
-                                selectedPackage,
-                                selectedProfile,
-                                selectedPriority,
-                                selectedEnabled,
-                                dnsValue(selectedDns, selectedDnsHost)
-                            )
+                            onRequestDeleteAppPolicy(selectedPackage)
                             editorVisible = false
                         },
-                        enabled = selectedPackage.isNotBlank() && dnsInputValid(selectedDns, selectedDnsHost)
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                     ) {
-                        Text(stringResource(R.string.save))
-                    }
-                },
-                dismissButton = {
-                    Button(onClick = { editorVisible = false }) {
-                        Text(stringResource(android.R.string.cancel))
+                        Icon(Icons.Outlined.Delete, contentDescription = null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.delete_rule))
                     }
                 }
-            )
-        }
-
-        Card(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = 18.dp, bottom = if (stickyVisible) 94.dp else 20.dp)
-                .size(56.dp)
-                .clickable(onClick = { openAddEditor() }),
-            shape = RoundedCornerShape(14.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 10.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        ) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(
-                    text = "+",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
             }
         }
 
         if (stickyVisible) {
-            Card(
+            KitsuneCard(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-                    .fillMaxWidth(),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                tone = CardTone.Accent,
+                spacing = 8.dp
             ) {
-                Column(
-                    modifier = Modifier.padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                Text(
+                    if (applyInProgress) stringResource(R.string.syncing_runtime) else stringResource(R.string.pending_changes, pendingChanges),
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Button(
+                    onClick = onRequestApplyPolicies,
+                    enabled = pendingChanges > 0 && !applyInProgress,
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        if (applyInProgress) stringResource(R.string.syncing_runtime) else stringResource(R.string.pending_changes, pendingChanges),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    Button(
-                        onClick = onRequestApplyPolicies,
-                        enabled = pendingChanges > 0 && !applyInProgress,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(stringResource(if (applyInProgress) R.string.applying else R.string.apply_now))
-                    }
+                    Text(stringResource(if (applyInProgress) R.string.applying else R.string.apply_now))
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun AppIcon(bitmap: Bitmap?, label: String) {
+    if (bitmap != null) {
+        Image(
+            bitmap = bitmap.asImageBitmap(),
+            contentDescription = null,
+            modifier = Modifier.size(40.dp).clip(CircleShape),
+            contentScale = ContentScale.Crop
+        )
+    } else {
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(label.take(2).uppercase(), style = MaterialTheme.typography.labelMedium)
         }
     }
 }
@@ -955,28 +616,7 @@ fun SelectBoxField(
         }
 
         if (infoVisible && optionDescriptions.isNotEmpty()) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f)
-                ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-            ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    options.forEach { option ->
-                        val description = optionDescriptions[option].orEmpty()
-                        Text(
-                            text = "${nameOf(option)}: $description",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
+            KitsuneNotice(options.joinToString("\n") { "${nameOf(it)}: ${optionDescriptions[it].orEmpty()}" })
         }
 
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -1030,209 +670,6 @@ private fun profileDisplayName(value: String): String = when (value.lowercase())
         .split(' ')
         .filter { it.isNotBlank() }
         .joinToString(" ") { part -> part.replaceFirstChar { it.uppercase() } }
-}
-
-@Composable
-private fun AppRuleCard(
-    rule: AppRuleUiModel,
-    onEdit: () -> Unit,
-    onDelete: () -> Unit,
-    onToggleEnabled: (Boolean) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val context = LocalContext.current
-    val iconBitmap = remember(rule.packageName, rule.iconBitmap) {
-        resolveRuleIconBitmap(context, rule.packageName, rule.iconBitmap)
-    }
-
-    val profileContainer = when (rule.profile.lowercase()) {
-        "gaming" -> MaterialTheme.colorScheme.tertiaryContainer
-        "benchmark", "benchmark_gaming" -> MaterialTheme.colorScheme.secondaryContainer
-        "benchmark_speed" -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
-        "speed" -> MaterialTheme.colorScheme.primaryContainer
-        else -> MaterialTheme.colorScheme.tertiaryContainer
-    }
-    val profileContent = when (rule.profile.lowercase()) {
-        "gaming" -> MaterialTheme.colorScheme.onTertiaryContainer
-        "benchmark", "benchmark_gaming" -> MaterialTheme.colorScheme.onSecondaryContainer
-        "benchmark_speed" -> MaterialTheme.colorScheme.onPrimaryContainer
-        "speed" -> MaterialTheme.colorScheme.onPrimaryContainer
-        else -> MaterialTheme.colorScheme.onTertiaryContainer
-    }
-    val priorityBorderColor = when (rule.priority.lowercase()) {
-        "high" -> MaterialTheme.colorScheme.error
-        "medium" -> MaterialTheme.colorScheme.tertiary
-        else -> MaterialTheme.colorScheme.outline
-    }
-    val priorityTextColor = when (rule.priority.lowercase()) {
-        "high" -> MaterialTheme.colorScheme.error
-        "medium" -> MaterialTheme.colorScheme.tertiary
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    val chipStatus = when {
-        !rule.routerConnected -> RuleStatus.ROUTER_FAILED
-        else -> rule.state
-    }
-
-    Card(
-        modifier = modifier.heightIn(min = 224.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxHeight()
-                .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                RuleStatusDot(status = chipStatus)
-                Spacer(modifier = Modifier.weight(1f))
-                IconButton(onClick = onDelete, modifier = Modifier.size(36.dp)) {
-                    Icon(
-                        Icons.Outlined.Delete,
-                        contentDescription = stringResource(R.string.delete_rule),
-                        tint = MaterialTheme.colorScheme.error.copy(alpha = 0.8f),
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-                IconButton(onClick = onEdit, modifier = Modifier.size(36.dp)) {
-                    Icon(
-                        Icons.Outlined.Edit,
-                        contentDescription = stringResource(R.string.edit_profile),
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            }
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Card(
-                    shape = CircleShape,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                ) {
-                    if (iconBitmap != null) {
-                        Image(
-                            bitmap = iconBitmap.asImageBitmap(),
-                            contentDescription = stringResource(R.string.app_icon),
-                            modifier = Modifier
-                                .size(56.dp)
-                                .clip(CircleShape),
-                            contentScale = ContentScale.Crop
-                        )
-                    } else {
-                        Text(
-                            text = rule.appLabel.take(2).uppercase(),
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp)
-                        )
-                    }
-                }
-
-                Text(
-                    text = rule.appLabel,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = rule.packageName,
-                    style = MaterialTheme.typography.labelSmall,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(if (rule.enabled) R.string.enabled else R.string.disabled),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (rule.enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Switch(
-                    checked = rule.enabled,
-                    onCheckedChange = onToggleEnabled,
-                    modifier = Modifier.heightIn(max = 28.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Card(
-                    modifier = Modifier.weight(1f),
-                    colors = CardDefaults.cardColors(containerColor = profileContainer)
-                ) {
-                    Text(
-                        text = profileDisplayName(rule.profile),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = profileContent,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 8.dp, vertical = 8.dp)
-                    )
-                }
-                Card(
-                    modifier = Modifier.weight(1f),
-                    border = BorderStroke(1.dp, priorityBorderColor),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                ) {
-                    Text(
-                        text = profileDisplayName(rule.priority),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = priorityTextColor,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 8.dp)
-                    )
-                }
-            }
-
-        }
-    }
-}
-
-@Composable
-private fun RuleStatusDot(
-    status: RuleStatus,
-    modifier: Modifier = Modifier
-) {
-    val dotColor = when (status) {
-        RuleStatus.RUNTIME_SYNCED -> MaterialTheme.colorScheme.primary
-        RuleStatus.PENDING_SYNC -> MaterialTheme.colorScheme.tertiary
-        RuleStatus.ROUTER_FAILED -> MaterialTheme.colorScheme.error
-    }
-
-    Box(
-        modifier = modifier
-            .size(10.dp)
-            .clip(CircleShape)
-            .background(dotColor)
-    )
 }
 
 private fun resolveRuleState(

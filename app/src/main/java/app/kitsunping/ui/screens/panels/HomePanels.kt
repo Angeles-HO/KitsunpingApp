@@ -1,5 +1,14 @@
 package app.kitsunping.ui.screens.panels
 
+import app.kitsunping.ui.components.KitsuneChoice
+import app.kitsunping.ui.components.KitsuneNotice
+import app.kitsunping.ui.components.KitsuneActionRow
+import app.kitsunping.ui.components.KitsuneSwitchRow
+import app.kitsunping.ui.components.KitsuneValueRow
+import app.kitsunping.ui.components.KitsuneDialog
+import app.kitsunping.ui.components.KitsuneScreen
+import app.kitsunping.ui.components.CardTone
+import app.kitsunping.ui.components.KitsuneCard
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -26,8 +35,6 @@ import androidx.compose.ui.unit.dp
 import app.kitsunping.ConflictStatus
 import app.kitsunping.R
 import app.kitsunping.ui.animation.AppMotion
-import app.kitsunping.ui.components.CardHeaderWithInfo
-import app.kitsunping.ui.components.HighlightCard
 import app.kitsunping.ui.screens.displayModuleValue
 
 @Composable
@@ -45,47 +52,32 @@ fun HomeDaemonStatusPanel(
     onRequestStart: () -> Unit,
     onRequestRestart: () -> Unit
 ) {
-    HighlightCard(modifier = Modifier.fillMaxWidth(), highlight = highlightPulse) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+    KitsuneCard(
+        title = stringResource(R.string.daemon_status),
+        info = stringResource(R.string.daemon_status_info),
+        highlight = highlightPulse,
+        spacing = 8.dp
+    ) {
+        AnimatedVisibility(
+            visible = lowNetworkSimulationEnabled,
+            enter = expandVertically(AppMotion.visibilityExpandSpec(reducedMotionEnabled)) +
+                fadeIn(AppMotion.visibilityFadeInSpec(reducedMotionEnabled)),
+            exit = shrinkVertically(AppMotion.visibilityShrinkSpec(reducedMotionEnabled)) +
+                fadeOut(AppMotion.visibilityFadeOutSpec(reducedMotionEnabled))
         ) {
-            AnimatedVisibility(
-                visible = lowNetworkSimulationEnabled,
-                enter = expandVertically(AppMotion.visibilityExpandSpec(reducedMotionEnabled)) +
-                    fadeIn(AppMotion.visibilityFadeInSpec(reducedMotionEnabled)),
-                exit = shrinkVertically(AppMotion.visibilityShrinkSpec(reducedMotionEnabled)) +
-                    fadeOut(AppMotion.visibilityFadeOutSpec(reducedMotionEnabled))
-            ) {
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer
-                    )
-                ) {
-                    Text(
-                        text = stringResource(R.string.low_net_active, lowNetDivisor),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                    )
-                }
-            }
-            CardHeaderWithInfo(
-                title = stringResource(R.string.daemon_status),
-                infoText = stringResource(R.string.daemon_status_info)
-            )
-            Text(text = displayModuleValue(daemonStateLabel), style = MaterialTheme.typography.bodyMedium)
-            if (daemonPid.isNotBlank()) {
-                Text(text = "PID: $daemonPid", style = MaterialTheme.typography.bodySmall)
-            }
-            Text(text = stringResource(R.string.last_event_value, displayModuleValue(policyEventName)), style = MaterialTheme.typography.bodySmall)
-            Text(text = stringResource(R.string.last_update_value, daemonUpdated), style = MaterialTheme.typography.bodySmall)
-            Text(text = stringResource(R.string.calibration_status_value, displayModuleValue(calibrateState)), style = MaterialTheme.typography.bodySmall)
-            Text(text = stringResource(R.string.process_verification_value, daemonCheckedAt), style = MaterialTheme.typography.bodySmall)
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onRequestStart, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.start)) }
-                Button(onClick = onRequestRestart, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.restart)) }
-            }
+            KitsuneNotice(stringResource(R.string.low_net_active, lowNetDivisor), CardTone.Warning)
+        }
+        Text(text = displayModuleValue(daemonStateLabel), style = MaterialTheme.typography.titleSmall)
+        if (daemonPid.isNotBlank()) {
+            Text(text = "PID: $daemonPid", style = MaterialTheme.typography.bodySmall)
+        }
+        Text(text = stringResource(R.string.last_event_value, displayModuleValue(policyEventName)), style = MaterialTheme.typography.bodySmall)
+        Text(text = stringResource(R.string.last_update_value, daemonUpdated), style = MaterialTheme.typography.bodySmall)
+        Text(text = stringResource(R.string.calibration_status_value, displayModuleValue(calibrateState)), style = MaterialTheme.typography.bodySmall)
+        Text(text = stringResource(R.string.process_verification_value, daemonCheckedAt), style = MaterialTheme.typography.bodySmall)
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = onRequestStart, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.start)) }
+            OutlinedButton(onClick = onRequestRestart, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.restart)) }
         }
     }
 }
@@ -97,20 +89,15 @@ fun HomeQualityProfilePanel(
     profileTarget: String,
     gaugeContent: @Composable () -> Unit
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            CardHeaderWithInfo(
-                title = stringResource(R.string.quality_connection),
-                infoText = stringResource(R.string.quality_connection_info)
-            )
-            gaugeContent()
-            Text(stringResource(R.string.transport_value, displayModuleValue(transport)), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.applied_profile_value, displayModuleValue(profileCurrent)), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.next_profile_value, displayModuleValue(profileTarget)), style = MaterialTheme.typography.bodySmall)
-        }
+    KitsuneCard(
+        title = stringResource(R.string.quality_connection),
+        info = stringResource(R.string.quality_connection_info),
+        spacing = 8.dp
+    ) {
+        gaugeContent()
+        Text(stringResource(R.string.transport_value, displayModuleValue(transport)), style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.applied_profile_value, displayModuleValue(profileCurrent)), style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.next_profile_value, displayModuleValue(profileTarget)), style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -120,21 +107,12 @@ fun HomeConflictPanel(conflictStatus: ConflictStatus) {
     val conflictRiskColor = riskColor(highestConflictRisk)
     val conflictRiskLabel = riskLabel(highestConflictRisk)
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        border = BorderStroke(1.dp, conflictRiskColor.copy(alpha = 0.4f)),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.34f)
-        )
+    KitsuneCard(
+        title = stringResource(R.string.module_conflicts),
+        info = stringResource(R.string.module_conflicts_info),
+        tone = CardTone.Subtle,
+        spacing = 8.dp
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            CardHeaderWithInfo(
-                title = stringResource(R.string.module_conflicts),
-                infoText = stringResource(R.string.module_conflicts_info)
-            )
             Text(
                 text = stringResource(R.string.highest_risk_value, conflictRiskLabel),
                 style = MaterialTheme.typography.bodyMedium,
@@ -161,50 +139,32 @@ fun HomeConflictPanel(conflictStatus: ConflictStatus) {
                     )
                 }
             }
-        }
     }
 }
 
 @Composable
 fun HomeActiveTransportPanel(transport: String) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            CardHeaderWithInfo(
-                title = stringResource(R.string.active_transport),
-                infoText = stringResource(R.string.active_transport_info)
-            )
-            Text(text = displayModuleValue(transport.ifBlank { "none" }), style = MaterialTheme.typography.bodyMedium)
-        }
+    KitsuneCard(
+        title = stringResource(R.string.active_transport),
+        info = stringResource(R.string.active_transport_info)
+    ) {
+        Text(text = displayModuleValue(transport.ifBlank { "none" }), style = MaterialTheme.typography.bodyMedium)
     }
 }
 
 @Composable
 fun HomeQuickActionsPanel(onRequestProfile: (String) -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text(stringResource(R.string.advanced_tests), style = MaterialTheme.typography.titleMedium)
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = { onRequestProfile("benchmark_gaming") },
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                ) { Text("Bench Ping") }
-                OutlinedButton(
-                    onClick = { onRequestProfile("benchmark_speed") },
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                ) { Text("Bench Speed") }
-            }
-            Text(
-                text = stringResource(R.string.benchmark_info),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+    KitsuneCard(
+        title = stringResource(R.string.advanced_tests),
+        info = stringResource(R.string.benchmark_info)
+    ) {
+        KitsuneChoice(
+            options = listOf("benchmark_gaming", "benchmark_speed"),
+            selected = "",
+            label = { if (it == "benchmark_gaming") "Bench Ping" else "Bench Speed" },
+            onSelected = onRequestProfile,
+            perRow = 2
+        )
     }
 }
 

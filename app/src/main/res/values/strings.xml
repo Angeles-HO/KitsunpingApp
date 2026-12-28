@@ -392,4 +392,17 @@
     <string name="details_show">Technical details</string>
     <string name="details_hide">Hide technical details</string>
     <string name="advanced_tests">Advanced tests</string>
+    <string name="apps_yours">Your apps</string>
+    <string name="apps_add">Add app</string>
+    <string name="apps_empty">Pick an app and the mode you want while it is open.</string>
+    <string name="apps_rule_off">Paused</string>
+    <string name="advanced">Advanced</string>
+    <string name="advanced_options">Advanced options</string>
+    <string name="theme">Theme</string>
+    <string name="speed_options">Test options</string>
+    <string name="server_details">Server details</string>
+    <string name="router_scan_step">Scan the QR code your router shows.</string>
+    <string name="router_manual">Enter the code by hand</string>
+    <string name="router_optional">The router is optional: the module works without it.</string>
+    <string name="wifi_data">Your Wi-Fi data</string>
 </resources>

@@ -1,6 +1,17 @@
 package app.kitsunping.ui.screens.panels
 
-import androidx.compose.animation.animateContentSize
+import androidx.compose.material.icons.outlined.Security
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.Icons
+import app.kitsunping.ui.components.KitsuneChoice
+import app.kitsunping.ui.components.KitsuneNotice
+import app.kitsunping.ui.components.KitsuneActionRow
+import app.kitsunping.ui.components.KitsuneSwitchRow
+import app.kitsunping.ui.components.KitsuneValueRow
+import app.kitsunping.ui.components.KitsuneDialog
+import app.kitsunping.ui.components.KitsuneScreen
+import app.kitsunping.ui.components.CardTone
+import app.kitsunping.ui.components.KitsuneCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,15 +19,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,8 +41,6 @@ import androidx.core.os.ConfigurationCompat
 import androidx.core.os.LocaleListCompat
 import app.kitsunping.R
 import app.kitsunping.ui.screens.SelectBoxField
-import app.kitsunping.ui.animation.AppMotion
-import app.kitsunping.ui.components.CardHeaderWithInfo
 import app.kitsunping.ui.theme.AppThemeMode
 import app.kitsunping.ui.utils.displayName
 
@@ -51,8 +55,7 @@ fun SettingsThemePanel(
     onRequestThemeMode: (AppThemeMode) -> Unit,
     onRequestReducedMotion: (Boolean) -> Unit
 ) {
-    var themeMenuExpanded by rememberSaveable { mutableStateOf(false) }
-    var languageMenuExpanded by rememberSaveable { mutableStateOf(false) }
+    var themePickerOpen by rememberSaveable { mutableStateOf(false) }
     val language = ConfigurationCompat.getLocales(LocalConfiguration.current)[0]?.language
     val darkThemes = listOf(
         AppThemeMode.KITSUNPING,
@@ -81,73 +84,53 @@ fun SettingsThemePanel(
         AppThemeMode.MONO_BLUEPRINT
     )
 
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            CardHeaderWithInfo(
-                title = stringResource(R.string.appearance),
-                infoText = stringResource(R.string.appearance_description)
-            )
+    val themeName = @Composable { mode: AppThemeMode ->
+        if (mode == AppThemeMode.SYSTEM) stringResource(R.string.system_theme) else mode.displayName()
+    }
+    KitsuneCard(
+        title = stringResource(R.string.appearance),
+        info = stringResource(R.string.appearance_description)
+    ) {
+        Text(stringResource(R.string.language), style = MaterialTheme.typography.bodyLarge)
+        KitsuneChoice(
+            options = listOf("en", "es-419"),
+            selected = if (language == "es") "es-419" else "en",
+            label = { stringResource(if (it == "en") R.string.language_english else R.string.language_spanish) },
+            onSelected = { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(it)) },
+            perRow = 2
+        )
+        KitsuneActionRow(
+            label = stringResource(R.string.theme),
+            description = themeName(currentThemeMode),
+            icon = Icons.Outlined.Palette,
+            onClick = { themePickerOpen = true }
+        )
+        KitsuneSwitchRow(
+            label = stringResource(R.string.reduced_motion),
+            checked = reducedMotionEnabled,
+            onCheckedChange = onRequestReducedMotion
+        )
+    }
 
-            Text(text = stringResource(R.string.language))
-            Button(onClick = { languageMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(if (language == "es") R.string.language_spanish else R.string.language_english))
+    if (themePickerOpen) {
+        KitsuneDialog(title = stringResource(R.string.theme), onDismiss = { themePickerOpen = false }) {
+            listOf(
+                stringResource(R.string.themes_dark) to darkThemes,
+                stringResource(R.string.themes_light) to lightThemes,
+                stringResource(R.string.themes_experimental) to experimentalThemes
+            ).forEach { (group, themes) ->
+                Text(group, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                KitsuneChoice(
+                    options = themes,
+                    selected = currentThemeMode,
+                    label = { themeName(it) },
+                    onSelected = {
+                        onRequestThemeMode(it)
+                        themePickerOpen = false
+                    },
+                    perRow = 2
+                )
             }
-            DropdownMenu(expanded = languageMenuExpanded, onDismissRequest = { languageMenuExpanded = false }) {
-                listOf("en" to R.string.language_english, "es-419" to R.string.language_spanish).forEach { (tag, label) ->
-                    DropdownMenuItem(
-                        text = { Text(stringResource(label)) },
-                        onClick = {
-                            languageMenuExpanded = false
-                            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
-                        }
-                    )
-                }
-            }
-
-            Row(modifier = Modifier.fillMaxWidth()) {
-                Button(onClick = { themeMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
-                    Text(text = if (currentThemeMode == AppThemeMode.SYSTEM) stringResource(R.string.system_theme) else currentThemeMode.displayName())
-                }
-                DropdownMenu(
-                    expanded = themeMenuExpanded,
-                    onDismissRequest = { themeMenuExpanded = false },
-                    modifier = Modifier.fillMaxWidth(0.92f)
-                ) {
-                    listOf(
-                        stringResource(R.string.themes_dark) to darkThemes,
-                        stringResource(R.string.themes_light) to lightThemes,
-                        stringResource(R.string.themes_experimental) to experimentalThemes
-                    ).forEachIndexed { index, (label, themes) ->
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                        )
-                        themes.forEach { themeMode ->
-                            DropdownMenuItem(
-                                text = { Text(if (themeMode == AppThemeMode.SYSTEM) stringResource(R.string.system_theme) else themeMode.displayName()) },
-                                onClick = {
-                                    onRequestThemeMode(themeMode)
-                                    themeMenuExpanded = false
-                                }
-                            )
-                        }
-                        if (index != 2) {
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                        }
-                    }
-                }
-            }
-
-            SettingsToggleRow(
-                label = stringResource(R.string.reduced_motion),
-                checked = reducedMotionEnabled,
-                onCheckedChange = onRequestReducedMotion
-            )
         }
     }
 }
@@ -159,62 +142,36 @@ fun SettingsThemePanel(
 @Composable
 fun SettingsModulePanel(
     bootCustomProfile: String,
-    onnxEnabled: Boolean,
-    ipv6CalibrationEnabled: Boolean,
-    granularLatencyEnabled: Boolean,
-    onRequestOnnxEnabled: (Boolean) -> Unit,
     onRequestBootCustomProfile: (String) -> Unit,
-    onRequestIpv6Calibration: (Boolean) -> Unit,
-    onRequestGranularLatency: (Boolean) -> Unit
+    onRequestOpenAppSettings: () -> Unit
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            CardHeaderWithInfo(
-                title = stringResource(R.string.module),
-                infoText = stringResource(R.string.module_description)
-            )
-
-            SelectBoxField(
-                label = stringResource(R.string.boot_profile),
-                selectedValue = when (bootCustomProfile) {
-                    "benchmark" -> "benchmark_gaming"
-                    else -> bootCustomProfile
-                },
-                options = listOf("none", "stable", "speed", "gaming", "benchmark_gaming", "benchmark_speed"),
-                optionDescriptions = mapOf(
-                    "none" to stringResource(R.string.boot_none),
-                    "stable" to stringResource(R.string.boot_stable),
-                    "speed" to stringResource(R.string.boot_speed),
-                    "gaming" to stringResource(R.string.boot_gaming),
-                    "benchmark_gaming" to stringResource(R.string.boot_benchmark_gaming),
-                    "benchmark_speed" to stringResource(R.string.boot_benchmark_speed)
-                ),
-                onSelect = onRequestBootCustomProfile
-            )
-
-            SettingsToggleRow(
-                label = stringResource(R.string.adaptive_onnx),
-                checked = onnxEnabled,
-                onCheckedChange = onRequestOnnxEnabled
-            )
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
-
-            SettingsToggleRow(
-                label = stringResource(R.string.ipv6_calibration),
-                checked = ipv6CalibrationEnabled,
-                onCheckedChange = onRequestIpv6Calibration
-            )
-
-            SettingsToggleRow(
-                label = stringResource(R.string.granular_latency),
-                checked = granularLatencyEnabled,
-                onCheckedChange = onRequestGranularLatency
-            )
-        }
+    KitsuneCard(
+        title = stringResource(R.string.module),
+        info = stringResource(R.string.module_description)
+    ) {
+        SelectBoxField(
+            label = stringResource(R.string.boot_profile),
+            selectedValue = when (bootCustomProfile) {
+                "benchmark" -> "benchmark_gaming"
+                else -> bootCustomProfile
+            },
+            options = listOf("none", "stable", "speed", "gaming", "benchmark_gaming", "benchmark_speed"),
+            optionDescriptions = mapOf(
+                "none" to stringResource(R.string.boot_none),
+                "stable" to stringResource(R.string.boot_stable),
+                "speed" to stringResource(R.string.boot_speed),
+                "gaming" to stringResource(R.string.boot_gaming),
+                "benchmark_gaming" to stringResource(R.string.boot_benchmark_gaming),
+                "benchmark_speed" to stringResource(R.string.boot_benchmark_speed)
+            ),
+            onSelect = onRequestBootCustomProfile
+        )
+        KitsuneActionRow(
+            label = stringResource(R.string.open_app_settings),
+            description = stringResource(R.string.permissions_description),
+            icon = Icons.Outlined.Security,
+            onClick = onRequestOpenAppSettings
+        )
     }
 }
 
@@ -225,7 +182,8 @@ fun SettingsModulePanel(
 @Composable
 fun SettingsDeveloperPanel(
     developerMode: Boolean,
-    reducedMotionEnabled: Boolean,
+    onnxEnabled: Boolean,
+    onRequestOnnxEnabled: (Boolean) -> Unit,
     foregroundCpusetExperimentalEnabled: Boolean,
     lowNetworkSimulationEnabled: Boolean,
     onnxLearningEnabled: Boolean,
@@ -253,19 +211,17 @@ fun SettingsDeveloperPanel(
         lowNetOffsetInput = lowNetworkTestOffset.toString()
     }
 
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier
-                .padding(16.dp)
-                .animateContentSize(AppMotion.contentSizeSpec(reducedMotionEnabled)),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            CardHeaderWithInfo(
-                title = stringResource(R.string.developer),
-                infoText = stringResource(R.string.developer_description)
+    KitsuneCard(
+        title = stringResource(R.string.advanced),
+        subtitle = stringResource(R.string.developer_description),
+        collapsible = true
+    ) {
+            KitsuneSwitchRow(
+                label = stringResource(R.string.adaptive_onnx),
+                checked = onnxEnabled,
+                onCheckedChange = onRequestOnnxEnabled
             )
-
-            SettingsToggleRow(
+            KitsuneSwitchRow(
                 label = stringResource(R.string.developer_mode),
                 checked = developerMode,
                 onCheckedChange = onRequestDeveloperMode
@@ -280,7 +236,7 @@ fun SettingsDeveloperPanel(
                     color = MaterialTheme.colorScheme.primary
                 )
 
-                SettingsToggleRow(
+                KitsuneSwitchRow(
                     label = stringResource(R.string.experimental_cpuset),
                     checked = foregroundCpusetExperimentalEnabled,
                     onCheckedChange = onRequestForegroundCpusetExperimental
@@ -304,19 +260,19 @@ fun SettingsDeveloperPanel(
                     color = MaterialTheme.colorScheme.primary
                 )
 
-                SettingsToggleRow(
+                KitsuneSwitchRow(
                     label = stringResource(R.string.simulate_low_network),
                     checked = lowNetworkSimulationEnabled,
                     onCheckedChange = onRequestLowNetworkSimulation
                 )
 
-                SettingsToggleRow(
+                KitsuneSwitchRow(
                     label = stringResource(R.string.onnx_learning),
                     checked = onnxLearningEnabled,
                     onCheckedChange = onRequestOnnxLearningEnabled
                 )
 
-                SettingsToggleRow(
+                KitsuneSwitchRow(
                     label = stringResource(R.string.onnx_default_model),
                     checked = onnxUseDefaultModel,
                     onCheckedChange = onRequestOnnxUseDefaultModel
@@ -417,52 +373,5 @@ fun SettingsDeveloperPanel(
                     }
                 }
             }
-        }
-    }
-}
-
-// ─────────────────────────────────────────────────────────────
-// 4. Permisos
-// ─────────────────────────────────────────────────────────────
-
-@Composable
-fun SettingsPermissionsPanel(onRequestOpenAppSettings: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            CardHeaderWithInfo(
-                title = stringResource(R.string.permissions),
-                infoText = stringResource(R.string.permissions_description)
-            )
-            OutlinedButton(onClick = onRequestOpenAppSettings, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.open_app_settings))
-            }
-        }
-    }
-}
-
-// ─────────────────────────────────────────────────────────────
-// Shared helper
-// ─────────────────────────────────────────────────────────────
-
-@Composable
-private fun SettingsToggleRow(
-    label: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f)
-        )
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }

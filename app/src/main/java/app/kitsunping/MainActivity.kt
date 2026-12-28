@@ -1310,7 +1310,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         val model = appPolicies
-        if (model.isEmpty()) return
+        if (model.isEmpty() && !policyRepository.hasSavedPolicies()) return
         policyApplyInProgress = true
         Thread {
             val result = syncPoliciesToRuntime(model)
@@ -1351,7 +1351,7 @@ class MainActivity : AppCompatActivity() {
                 return@Runnable
             }
             val model = appPolicies
-            if (model.isEmpty()) return@Runnable
+            if (model.isEmpty() && !policyRepository.hasSavedPolicies()) return@Runnable
             policyApplyInProgress = true
             Thread {
                 val result = syncPoliciesToRuntime(model)

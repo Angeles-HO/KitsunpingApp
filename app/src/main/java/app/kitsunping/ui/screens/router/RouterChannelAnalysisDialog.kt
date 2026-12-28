@@ -1,5 +1,8 @@
 package app.kitsunping.ui.screens.router
 
+import app.kitsunping.ui.components.KitsuneCard
+import app.kitsunping.ui.components.CardTone
+import app.kitsunping.ui.components.KitsuneNotice
 import android.R as AndroidR
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -274,16 +277,7 @@ fun ChannelAnalysisDialog(
                 ) {
                     when {
                         recommendation != null -> {
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.primaryContainer
-                                )
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(16.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
+                            KitsuneCard(tone = CardTone.Accent, spacing = 8.dp) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -384,29 +378,8 @@ fun ChannelAnalysisDialog(
                                     }
 
                                     applyStatusText?.let { statusText ->
-                                        Card(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            colors = CardDefaults.cardColors(
-                                                containerColor = if (applyStatusIsError) {
-                                                    MaterialTheme.colorScheme.errorContainer
-                                                } else {
-                                                    MaterialTheme.colorScheme.secondaryContainer
-                                                }
-                                            )
-                                        ) {
-                                            Text(
-                                                text = statusText,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = if (applyStatusIsError) {
-                                                    MaterialTheme.colorScheme.onErrorContainer
-                                                } else {
-                                                    MaterialTheme.colorScheme.onSecondaryContainer
-                                                },
-                                                modifier = Modifier.padding(10.dp)
-                                            )
-                                        }
+                                        KitsuneNotice(statusText, if (applyStatusIsError) CardTone.Warning else CardTone.Accent)
                                     }
-                                }
                             }
                         }
                         errorMessage != null -> {
@@ -455,13 +428,7 @@ fun ChannelAnalysisDialog(
                         stringResource(R.string.channel_change_description, recommendation!!.channel, recommendation!!.band),
                         style = MaterialTheme.typography.bodyMedium
                     )
-                    Card(
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f)
-                        ),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.35f)),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
+                    KitsuneCard(tone = CardTone.Subtle, spacing = 8.dp) {
                         Row(
                             modifier = Modifier
                                 .padding(12.dp),

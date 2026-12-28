@@ -1,5 +1,11 @@
 package app.kitsunping.ui.theme
 
+import androidx.core.view.WindowCompat
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.runtime.SideEffect
+import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -477,6 +483,20 @@ fun KitsunpingTheme(
         AppThemeMode.NORD -> NordColors
         AppThemeMode.MONO_BLUEPRINT -> MonoBlueprintColors
         AppThemeMode.KITSUNPING -> KitsunpingColors
+    }
+    // Dark status bar icons on light themes, light ones on dark themes.
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as? Activity)?.window ?: return@SideEffect
+            @Suppress("DEPRECATION")
+            window.statusBarColor = colors.surface.toArgb()
+            val lightBackground = colors.surface.luminance() > 0.5f
+            WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = lightBackground
+                isAppearanceLightNavigationBars = lightBackground
+            }
+        }
     }
     MaterialTheme(
         colorScheme = colors,

@@ -1,5 +1,6 @@
 package app.kitsunping.ui.screens
 
+import app.kitsunping.ui.components.KitsuneScreen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.kitsunping.ui.screens.panels.SettingsDeveloperPanel
 import app.kitsunping.ui.screens.panels.SettingsModulePanel
-import app.kitsunping.ui.screens.panels.SettingsPermissionsPanel
 import app.kitsunping.ui.screens.panels.SettingsThemePanel
 import app.kitsunping.ui.theme.AppThemeMode
 
@@ -53,14 +53,7 @@ fun SettingsScreen(
     onRequestRunCommand: (String, String) -> Unit,
     onRequestModuleIntegrityCheck: () -> Unit
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(contentPadding)
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
+    KitsuneScreen(contentPadding) {
         SettingsThemePanel(
             currentThemeMode = currentThemeMode,
             reducedMotionEnabled = reducedMotionEnabled,
@@ -70,18 +63,14 @@ fun SettingsScreen(
 
         SettingsModulePanel(
             bootCustomProfile = bootCustomProfile,
-            onnxEnabled = onnxEnabled,
-            ipv6CalibrationEnabled = ipv6CalibrationEnabled,
-            granularLatencyEnabled = granularLatencyEnabled,
-            onRequestOnnxEnabled = onRequestOnnxEnabled,
             onRequestBootCustomProfile = onRequestBootCustomProfile,
-            onRequestIpv6Calibration = onRequestIpv6Calibration,
-            onRequestGranularLatency = onRequestGranularLatency
+            onRequestOpenAppSettings = onRequestOpenAppSettings
         )
 
         SettingsDeveloperPanel(
             developerMode = developerMode,
-            reducedMotionEnabled = reducedMotionEnabled,
+            onnxEnabled = onnxEnabled,
+            onRequestOnnxEnabled = onRequestOnnxEnabled,
             foregroundCpusetExperimentalEnabled = foregroundCpusetExperimentalEnabled,
             lowNetworkSimulationEnabled = lowNetworkSimulationEnabled,
             onnxLearningEnabled = onnxLearningEnabled,
@@ -102,7 +91,5 @@ fun SettingsScreen(
             onRequestRunCommand = onRequestRunCommand,
             onRequestModuleIntegrityCheck = onRequestModuleIntegrityCheck
         )
-
-        SettingsPermissionsPanel(onRequestOpenAppSettings = onRequestOpenAppSettings)
     }
 }

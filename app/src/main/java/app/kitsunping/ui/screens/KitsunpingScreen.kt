@@ -1,5 +1,8 @@
 package app.kitsunping.ui.screens
 
+import app.kitsunping.ui.components.KitsuneDialog
+import app.kitsunping.ui.components.BottomBarItem
+import app.kitsunping.ui.components.KitsuneBottomBar
 import app.kitsunping.DnsChoice
 
 import android.R as AndroidR
@@ -80,7 +83,7 @@ import app.kitsunping.ui.theme.KitsunpingTheme
 
 private enum class MainTab { HOME, ROUTER, APPS, SPEED, SETTINGS }
 
-private val mainTabsOrder = listOf(MainTab.HOME, MainTab.ROUTER, MainTab.APPS, MainTab.SPEED, MainTab.SETTINGS)
+private val mainTabsOrder = listOf(MainTab.ROUTER, MainTab.APPS, MainTab.HOME, MainTab.SPEED, MainTab.SETTINGS)
 
 private fun nextMainTab(current: MainTab): MainTab {
     val index = mainTabsOrder.indexOf(current)
@@ -183,10 +186,6 @@ fun KitsunpingApp(
         }
     }
 
-    if (moduleIntegrityViewVisible) {
-        BackHandler(onBack = onDismissModuleIntegrityView)
-    }
-
     val swipeEnabled = currentTab != MainTab.APPS && advancedDialog == null && !moduleIntegrityViewVisible
     val swipeModifier = if (swipeEnabled) {
         Modifier.pointerInput(currentTab) {
@@ -224,7 +223,7 @@ fun KitsunpingApp(
                     val title = when (currentTab) {
                         MainTab.HOME -> "Kitsunping"
                         MainTab.ROUTER -> "Router"
-                        MainTab.APPS -> stringResource(R.string.priorities)
+                        MainTab.APPS -> "Apps"
                         MainTab.SPEED -> stringResource(R.string.speed_test)
                         MainTab.SETTINGS -> stringResource(R.string.settings)
                     }
@@ -247,55 +246,26 @@ fun KitsunpingApp(
             )
         },
         bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    selected = currentTab == MainTab.HOME,
-                    onClick = { currentTab = MainTab.HOME },
-                    icon = { Icon(Icons.Outlined.Home, contentDescription = stringResource(R.string.home)) },
-                    label = { Text(stringResource(R.string.home)) }
-                )
-                NavigationBarItem(
-                    selected = currentTab == MainTab.ROUTER,
-                    onClick = { currentTab = MainTab.ROUTER },
-                    icon = { Icon(Icons.Outlined.Wifi, contentDescription = "Router") },
-                    label = { Text("Router") }
-                )
-                NavigationBarItem(
-                    selected = currentTab == MainTab.APPS,
-                    onClick = { currentTab = MainTab.APPS },
-                    icon = { Icon(Icons.Outlined.Apps, contentDescription = "Apps") },
-                    label = { Text("Apps") }
-                )
-                NavigationBarItem(
-                    selected = currentTab == MainTab.SPEED,
-                    onClick = { currentTab = MainTab.SPEED },
-                    icon = { Icon(Icons.Outlined.Speed, contentDescription = stringResource(R.string.speed_test)) },
-                    label = { Text(stringResource(R.string.test)) }
-                )
-                NavigationBarItem(
-                    selected = currentTab == MainTab.SETTINGS,
-                    onClick = { currentTab = MainTab.SETTINGS },
-                    icon = { Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.settings)) },
-                    label = { Text(stringResource(R.string.settings)) }
-                )
-            }
+            KitsuneBottomBar(
+                items = mainTabsOrder.map { tab ->
+                    when (tab) {
+                        MainTab.HOME -> BottomBarItem(tab, stringResource(R.string.home), Icons.Outlined.Home)
+                        MainTab.ROUTER -> BottomBarItem(tab, "Router", Icons.Outlined.Wifi)
+                        MainTab.APPS -> BottomBarItem(tab, "Apps", Icons.Outlined.Apps)
+                        MainTab.SPEED -> BottomBarItem(tab, stringResource(R.string.test), Icons.Outlined.Speed)
+                        MainTab.SETTINGS -> BottomBarItem(tab, stringResource(R.string.settings), Icons.Outlined.Settings)
+                    }
+                },
+                selected = currentTab,
+                reducedMotionEnabled = reducedMotionEnabled,
+                onSelect = { currentTab = it }
+            )
         }
     ) { padding ->
         if (advancedDialog != null) {
-            AlertDialog(
-                onDismissRequest = onDismissDialog,
-                confirmButton = {
-                    Button(onClick = onDismissDialog) { Text(text = stringResource(R.string.close)) }
-                },
-                title = { Text(text = advancedDialog.title) },
-                text = {
-                    Text(
-                        text = advancedDialog.content,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.verticalScroll(rememberScrollState())
-                    )
-                }
-            )
+            KitsuneDialog(title = advancedDialog.title, onDismiss = onDismissDialog) {
+                Text(text = advancedDialog.content, style = MaterialTheme.typography.bodySmall)
+            }
         }
 
         Box(
@@ -463,70 +433,24 @@ private fun ModuleIntegrityOverlay(
     onClose: () -> Unit,
     onRefresh: () -> Unit
 ) {
-    val scrollState = rememberScrollState()
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
+    KitsuneDialog(
+        title = stringResource(R.string.integrity_check),
+        onDismiss = onClose,
+        confirmText = stringResource(R.string.recheck),
+        onConfirm = onRefresh,
+        confirmEnabled = !loading,
+        dismissText = stringResource(R.string.close)
     ) {
-        // Dim background to keep user focused on integrity output.
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.55f))
-                .pointerInput(Unit) {
-                    detectTapGestures(onTap = { onClose() })
-                }
-        )
-        Card(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+        if (loading) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(text = stringResource(R.string.integrity_check), style = MaterialTheme.typography.titleMedium)
-                    IconButton(onClick = onClose) {
-                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.close_integrity_view))
-                    }
-                }
-                if (loading) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.5.dp)
-                        Text(text = stringResource(R.string.executing_verification))
-                    }
-                }
-                Text(
-                    text = if (report.isBlank()) "No report" else report,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier
-                        .weight(1f, fill = false)
-                        .verticalScroll(scrollState)
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Button(onClick = onRefresh, modifier = Modifier.weight(1f), enabled = !loading) {
-                        Text(stringResource(R.string.recheck))
-                    }
-                    Button(onClick = onClose, modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.close))
-                    }
-                }
+                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.5.dp)
+                Text(text = stringResource(R.string.executing_verification))
             }
         }
+        Text(text = report.ifBlank { "No report" }, style = MaterialTheme.typography.bodySmall)
     }
 }
 

@@ -13,6 +13,9 @@ data class TargetPolicyRule(
 class TargetPolicyModelStore(context: Context) {
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    /** True once something was saved, even an empty list after deleting the last rule. */
+    fun hasModel(): Boolean = prefs.contains(KEY_MODEL_JSON)
+
     fun loadModel(): Map<String, TargetPolicyRule> {
         val raw = prefs.getString(KEY_MODEL_JSON, "").orEmpty().trim()
         if (raw.isBlank()) return emptyMap()

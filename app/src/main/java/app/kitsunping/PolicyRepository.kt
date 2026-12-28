@@ -14,8 +14,8 @@ class PolicyRepository(
     )
 
     fun loadPolicies(): Map<String, TargetPolicyRule> {
-        val saved = modelStore.loadModel()
-        if (saved.isNotEmpty()) return saved
+        // Importing again after the user emptied the list would bring the rules back.
+        if (modelStore.hasModel()) return modelStore.loadModel()
 
         val runtimeTargetProp = moduleFileGateway.read(MODULE_TARGET_PROP_PATH)
         val imported = modelStore.importFromTargetProp(runtimeTargetProp)
@@ -25,13 +25,17 @@ class PolicyRepository(
         return imported
     }
 
+    fun hasSavedPolicies(): Boolean = modelStore.hasModel()
+
     fun savePolicies(model: Map<String, TargetPolicyRule>) {
         modelStore.saveModel(model)
     }
 
     fun syncToRuntime(model: Map<String, TargetPolicyRule>) {
-        val normalized = modelStore.loadModel().ifEmpty { model }
-        if (normalized.isEmpty()) return
+        val saved = modelStore.hasModel()
+        val normalized = if (saved) modelStore.loadModel() else model
+        // An empty list the user saved must reach the module; one never saved must not.
+        if (normalized.isEmpty() && !saved) return
 
         val modelJson = modelStore.modelToJsonText(normalized)
         val targetProp = modelStore.renderTargetProp(normalized)

@@ -1,5 +1,14 @@
 package app.kitsunping.ui.screens
 
+import app.kitsunping.ui.components.KitsuneChoice
+import app.kitsunping.ui.components.KitsuneNotice
+import app.kitsunping.ui.components.KitsuneActionRow
+import app.kitsunping.ui.components.KitsuneSwitchRow
+import app.kitsunping.ui.components.KitsuneValueRow
+import app.kitsunping.ui.components.KitsuneDialog
+import app.kitsunping.ui.components.KitsuneScreen
+import app.kitsunping.ui.components.CardTone
+import app.kitsunping.ui.components.KitsuneCard
 import android.R as AndroidR
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -41,7 +50,6 @@ import androidx.compose.ui.unit.dp
 import app.kitsunping.ModuleSnapshot
 import app.kitsunping.R
 import app.kitsunping.ui.animation.AppMotion
-import app.kitsunping.ui.components.CardHeaderWithInfo
 import app.kitsunping.ui.screens.panels.HomeActiveTransportPanel
 import app.kitsunping.ui.screens.panels.HomeConflictPanel
 import app.kitsunping.ui.screens.panels.HomeDaemonStatusPanel
@@ -177,55 +185,32 @@ fun HomeScreen(
                     shrinkTowards = Alignment.Top
                 )
         ) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f)
-                ),
-                border = BorderStroke(1.dp, connectionAccentColor.copy(alpha = 0.34f)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            KitsuneCard(
+                title = stringResource(R.string.wifi_details),
+                info = stringResource(R.string.wifi_details_info),
+                spacing = 8.dp
             ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    CardHeaderWithInfo(
-                        title = stringResource(R.string.wifi_details),
-                        infoText = stringResource(R.string.wifi_details_info)
-                    )
-                    if (hasHardwareOptimized) {
-                        Card(
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.tertiaryContainer
-                            )
-                        ) {
-                            Text(
-                                text = stringResource(R.string.hardware_optimized),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                            )
-                        }
-                    }
-                    Text("RSSI: $rssiDbm dBm", style = MaterialTheme.typography.bodyMedium)
-                    Text(stringResource(R.string.network_state_value, displayModuleValue(wifiState)), style = MaterialTheme.typography.bodySmall)
-                    Text(stringResource(R.string.wifi_latency_value, latencyUi.label), style = MaterialTheme.typography.bodySmall)
-                    Text(stringResource(R.string.source_value, latencyUi.source), style = MaterialTheme.typography.labelSmall)
-                    ProbeSemaphore(probeOk = probeOk, activeColor = connectionAccentColor)
-                    if (caps.isNotEmpty()) {
-                        CapabilityRow(caps)
-                    }
-                    Text(
-                        text = "EMA: ${ema?.let { String.format(Locale.US, "%.1f", it) } ?: "-"}",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    EmaSparkline(
-                        points = emaHistory,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(88.dp)
-                    )
+                if (hasHardwareOptimized) {
+                    KitsuneNotice(stringResource(R.string.hardware_optimized), CardTone.Accent)
                 }
+                Text("RSSI: $rssiDbm dBm", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.network_state_value, displayModuleValue(wifiState)), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.wifi_latency_value, latencyUi.label), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.source_value, latencyUi.source), style = MaterialTheme.typography.labelSmall)
+                ProbeSemaphore(probeOk = probeOk, activeColor = connectionAccentColor)
+                if (caps.isNotEmpty()) {
+                    CapabilityRow(caps)
+                }
+                Text(
+                    text = "EMA: ${ema?.let { String.format(Locale.US, "%.1f", it) } ?: "-"}",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                EmaSparkline(
+                    points = emaHistory,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(88.dp)
+                )
             }
         }
         AnimatedVisibility(
@@ -295,11 +280,9 @@ private fun AdaptiveQualityGauge(
     val gaugeSize = if (compact) 86.dp else 108.dp
     val stroke = if (compact) 9.dp else 11.dp
 
-    Card(modifier = modifier) {
+    Box(modifier = modifier) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
+            modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
