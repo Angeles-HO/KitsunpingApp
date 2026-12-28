@@ -404,4 +404,18 @@
     <string name="router_manual">Ingresar el código a mano</string>
     <string name="router_optional">El router es opcional: el módulo funciona sin él.</string>
     <string name="wifi_data">Datos de tu Wi-Fi</string>
+    <string name="update_available">Hay una versión nueva: %1$s</string>
+    <string name="update_now">Actualizar ahora</string>
+    <string name="update_later">Más tarde</string>
+    <string name="update_downloading">Descargando… %1$d%%</string>
+    <string name="update_failed">No se pudo descargar. Puedes obtenerlo desde la página de la versión.</string>
+    <string name="update_open_page">Abrir la página de la versión</string>
+    <string name="application">Aplicación</string>
+    <string name="installed_version">Versión instalada: %1$s</string>
+    <string name="update_auto">Buscar actualizaciones</string>
+    <string name="update_auto_description">Consulta a GitHub la última versión, como mucho dos veces al día.</string>
+    <string name="update_check_now">Buscar ahora</string>
+    <string name="update_checking">Buscando…</string>
+    <string name="update_up_to_date">Ya tienes la última versión.</string>
+    <string name="update_check_failed">No se pudo consultar. Intenta más tarde.</string>
 </resources>

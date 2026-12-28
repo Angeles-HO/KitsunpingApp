@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.3 - Unreleased
+
+### Added
+
+- In-app update offer (now or later) based on the latest GitHub release, with a switch in Settings.
+- One-tap connection modes, including automatic.
+- README in English and Spanish.
+
+### Improved
+
+- Redesigned screens built on one shared card and dialog component; Home is in the middle of the bottom bar.
+
+### Fixed
+
+- Deleting the last app rule now reaches the module.
+
+### Removed
+
+- IPv6 calibration and granular latency switches, unused since the calibrator was removed.
+
 ## 2.1 - Release
 
 ### Added

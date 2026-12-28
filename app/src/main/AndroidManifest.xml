@@ -7,6 +7,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"   />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"   />
     <uses-permission android:name="android.permission.CAMERA"   />
+    <!-- Lets the in-app update hand the downloaded APK to the system installer. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <queries>
         <intent>

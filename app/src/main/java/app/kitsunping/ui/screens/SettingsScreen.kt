@@ -15,6 +15,7 @@ import app.kitsunping.ui.screens.panels.SettingsDeveloperPanel
 import app.kitsunping.ui.screens.panels.SettingsModulePanel
 import app.kitsunping.ui.screens.panels.SettingsThemePanel
 import app.kitsunping.ui.theme.AppThemeMode
+import app.kitsunping.update.AppUpdateSettingsCard
 
 @Composable
 fun SettingsScreen(
@@ -66,6 +67,8 @@ fun SettingsScreen(
             onRequestBootCustomProfile = onRequestBootCustomProfile,
             onRequestOpenAppSettings = onRequestOpenAppSettings
         )
+
+        AppUpdateSettingsCard()
 
         SettingsDeveloperPanel(
             developerMode = developerMode,

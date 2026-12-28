@@ -405,4 +405,18 @@
     <string name="router_manual">Enter the code by hand</string>
     <string name="router_optional">The router is optional: the module works without it.</string>
     <string name="wifi_data">Your Wi-Fi data</string>
+    <string name="update_available">Version %1$s is available</string>
+    <string name="update_now">Update now</string>
+    <string name="update_later">Later</string>
+    <string name="update_downloading">Downloading… %1$d%%</string>
+    <string name="update_failed">The download failed. You can get it from the release page.</string>
+    <string name="update_open_page">Open release page</string>
+    <string name="application">Application</string>
+    <string name="installed_version">Installed version: %1$s</string>
+    <string name="update_auto">Look for updates</string>
+    <string name="update_auto_description">Asks GitHub for the latest version, at most twice a day.</string>
+    <string name="update_check_now">Check now</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_up_to_date">You have the latest version.</string>
+    <string name="update_check_failed">Could not check. Try again later.</string>
 </resources>
